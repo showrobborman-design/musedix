@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:">
+<title>MuseDix</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grid"></div></div>
+<aside class="sidebar">
+  <div class="brand"><div class="logo">M</div><div><h1>Muse<span>Dix</span></h1><p>Multi-Account Browser</p></div></div>
+  <button id="addBtn" class="add-btn">＋ Add New Account</button>
+  <button id="sendAllBtn" class="ghost send-all">✉ Send to All…</button>
+  <button id="proxyImportBtn" class="ghost">🌐 Import Proxy List…</button>
+  <label class="sort-label">Sort accounts
+    <select id="sortMode">
+      <option value="group">Group, then name</option>
+      <option value="name">Name A–Z</option>
+      <option value="tokens-high">Tokens: high → low</option>
+      <option value="tokens-low">Tokens: low → high</option>
+      <option value="recent">Recently opened</option>
+    </select>
+  </label>
+  <div id="groupChips" class="group-chips"></div>
+  <div class="search"><span>⌕</span><input id="search" placeholder="Search accounts…"></div>
+  <nav id="accountList" class="account-list"></nav>
+  <div class="side-foot">
+    <div class="stat"><b id="totalCount">0</b><small>Total Accounts</small></div>
+    <div class="stat"><b id="openCount">0</b><small>Open Now</small></div>
+    <div class="stat"><b id="loggedInCount">0</b><small>Logged In</small></div>
+  </div>
+  <button id="settingsBtn" class="ghost">⚙ Settings &amp; License</button>
+  <button id="dataDirBtn" class="ghost">Open Data Folder</button>
+</aside>
+<main class="main">
+  <header>
+    <div><h2>All Muse Accounts <em>in One Place</em></h2><p>Each account has a completely separate profile — cookies, login and storage never mix.</p></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><button id="healthAllBtn" class="ghost">🩺 Health Check All</button><button id="updateBtn" class="ghost">⬆ Check Update</button><button id="themeBtn" class="ghost" title="Dark / Light mode">☀ Light</button><button id="refreshAllBtn" class="ghost">↻ Refresh All Status</button><div class="badge">🔒 Isolated Profile</div></div>
+  </header>
+  <div class="list-head"><span>Account</span><span>Login</span><span>Tokens</span><span>Proxy</span><span>Window</span><span></span></div>
+  <section id="cards" class="rows"></section>
+  <section id="empty" class="empty hidden">
+    <div class="empty-icon">✦</div>
+    <h3>No Accounts Yet</h3>
+    <p>Click “Add New Account” to add your first Muse account.<br>A separate secure browser profile will be created for each one.</p>
+    <button class="add-btn big" onclick="document.getElementById('addBtn').click()">＋ Add First Account</button>
+  </section>
+  <footer>Login always happens on the official <b>muse.ai</b> page — MuseDix never sees or stores your password. Shortcut: <b>Ctrl+1…9</b> opens account 1–9. <span id="ver"></span></footer>
+</main>
+
+<div id="modal" class="modal hidden">
+  <div class="modal-card">
+    <h3 id="modalTitle">New Account</h3>
+    <label>Account Name *<input id="fName" placeholder="e.g. My Main Account"></label>
+    <label>Note (optional)<textarea id="fNote" rows="2" maxlength="500" placeholder="What is this account for? e.g. Client work, renews on the 5th…"></textarea></label>
+    <label>Group / Folder<input id="fGroup" list="groupOptions" placeholder="e.g. Work"><datalist id="groupOptions"></datalist></label>
+    <label class="check"><input type="checkbox" id="fAutoOpen"> Auto-open this account when MuseDix starts</label>
+    <label class="check"><input type="checkbox" id="fPinned"> 📌 Pin to top of the list</label>
+    <label>Start URL<input id="fUrl" placeholder="https://muse.ai"></label>
+    <label>Color</label><div id="colors" class="colors"></div>
+    <div class="proxy-box">
+      <b>🌐 Proxy <small>(optional — empty host = Direct)</small></b>
+      <div class="proxy-grid">
+        <label>Type<select id="fProxyType"><option>http</option><option>https</option><option>socks5</option><option>socks4</option></select></label>
+        <label>Host<input id="fProxyHost" placeholder="proxy.example.com"></label>
+        <label>Port<input id="fProxyPort" type="number" min="1" max="65535" placeholder="8080"></label>
+        <label>Username<input id="fProxyUser" placeholder="Optional" autocomplete="off"></label>
+        <label>Password<input id="fProxyPass" type="password" placeholder="Optional" autocomplete="new-password"></label>
+      </div>
+      <div class="proxy-test"><button type="button" id="testProxyBtn" class="ghost">Test Proxy</button><span id="proxyResult"></span></div>
+      <small class="proxy-note">Proxy applies to this account only. Password is stored on this PC only and shown masked.</small>
+    </div>
+    <div class="modal-actions"><button id="cancelBtn" class="ghost">Cancel</button><button id="saveBtn" class="add-btn">Save</button></div>
+  </div>
+</div>
+
+<div id="confirmModal" class="modal hidden">
+  <div class="modal-card danger">
+    <h3>Delete Account?</h3>
+    <p id="confirmText"></p>
+    <label class="check"><input type="checkbox" id="wipeData" checked> Also delete this profile’s login and all data</label>
+    <div class="modal-actions"><button id="confirmCancel" class="ghost">No, Keep It</button><button id="confirmDelete" class="danger-btn">Yes, Delete</button></div>
+  </div>
+</div>
+<div id="sendModal" class="modal hidden">
+  <div class="modal-card">
+    <h3>✉ Send to All</h3>
+    <label>Message<textarea id="sendText" rows="4" placeholder="Type the message to send to every selected account…"></textarea></label>
+    <label>Send to<select id="sendGroup"><option value="">All accounts</option></select></label>
+    <label class="check"><input type="checkbox" id="sendOpenClosed" checked> Open closed accounts first</label>
+    <label class="check"><input type="checkbox" id="sendPressEnter" checked> Press Enter to send (uncheck = only fill the box)</label>
+    <p id="sendResult" class="send-result"></p>
+    <div class="modal-actions"><button id="sendCancel" class="ghost">Cancel</button><button id="sendGo" class="add-btn">Send</button></div>
+  </div>
+</div>
+
+<div id="settingsModal" class="modal hidden">
+  <div class="modal-card">
+    <h3>⚙ Settings</h3>
+    <label>Theme<select id="setTheme"><option value="dark">Dark</option><option value="light">Light</option></select></label>
+    <label class="check"><input type="checkbox" id="setAlerts"> Token low alert notification</label>
+    <label>Alert when tokens at or below (%)<input id="setThreshold" type="number" min="1" max="90"></label>
+    <label class="check"><input type="checkbox" id="setAutoOpen"> Auto-open marked accounts on start</label>
+    <label>Auto refresh login + tokens<select id="setRefresh">
+      <option value="10">Every 10 seconds</option><option value="20">Every 20 seconds</option>
+      <option value="60">Every 60 seconds</option><option value="0">Off (manual only)</option></select></label>
+    <label>Default sort<select id="setSort">
+      <option value="group">Group, then name</option><option value="name">Name A–Z</option>
+      <option value="tokens-high">Tokens: high → low</option><option value="tokens-low">Tokens: low → high</option>
+      <option value="recent">Recently opened</option></select></label>
+    <div class="proxy-box">
+      <b>⬆ Updates</b>
+      <label>Update URL (JSON: version, url, notes)<input id="setUpdateUrl" placeholder="https://example.com/musedix-update.json" autocomplete="off"></label>
+      <div class="proxy-test"><button type="button" id="settingsUpdateBtn" class="ghost">Check for Update</button><span id="updateResult"></span></div>
+      <small class="proxy-note">Host a small JSON file like {"version":"1.3.0","url":"https://…/MuseDix.zip","notes":"What changed"} and MuseDix will tell you when a newer version is out.</small>
+    </div>
+    <div class="proxy-box">
+      <b>🔑 License</b>
+      <p id="licenseState" class="send-result"></p>
+      <label>License Key<input id="licenseKey" placeholder="MUSEDIX-XXXX-XXXX-XXXX-XXXX" autocomplete="off"></label>
+      <div class="proxy-test"><button type="button" id="licenseActivate" class="ghost">Activate</button>
+      <button type="button" id="licenseGenerate" class="ghost">Generate New Key</button></div>
+      <small class="proxy-note">Generate keys here to give or sell. Keep generated keys private.</small>
+    </div>
+    <div class="proxy-box">
+      <b>💾 Backup / Restore</b>
+      <label class="check"><input type="checkbox" id="backupPasswords"> Include proxy passwords in backup (keep the file private)</label>
+      <div class="proxy-test"><button type="button" id="backupExport" class="ghost">Export Backup</button>
+      <button type="button" id="backupImportMerge" class="ghost">Import (Merge)</button>
+      <button type="button" id="backupImportReplace" class="ghost">Import (Replace All)</button></div>
+      <small class="proxy-note">Backup saves the account list, groups and proxies. Login sessions stay in each profile on this PC and do not travel in a backup.</small>
+    </div>
+    <div class="modal-actions"><button id="settingsClose" class="ghost">Close</button><button id="settingsSave" class="add-btn">Save Settings</button></div>
+  </div>
+</div>
+
+<div id="licenseGate" class="modal hidden">
+  <div class="modal-card">
+    <h3>🔑 MuseDix License</h3>
+    <p class="send-result">Enter your license key to unlock MuseDix on this PC.</p>
+    <label>License Key<input id="gateKey" placeholder="MUSEDIX-XXXX-XXXX-XXXX-XXXX" autocomplete="off"></label>
+    <p id="gateResult" class="send-result"></p>
+    <div class="modal-actions"><button id="gateActivate" class="add-btn">Activate</button></div>
+  </div>
+</div>
+
+<div id="historyModal" class="modal hidden">
+  <div class="modal-card wide">
+    <h3 id="historyTitle">📈 Token History</h3>
+    <div id="historyBody"></div>
+    <div class="modal-actions"><button id="historyClose" class="ghost">Close</button></div>
+  </div>
+</div>
+<div id="proxyImportModal" class="modal hidden">
+  <div class="modal-card wide">
+    <h3>🌐 Import Proxy List</h3>
+    <label>One proxy per line<textarea id="proxyListText" rows="7" placeholder="host:port&#10;host:port:username:password&#10;socks5://username:password@host:port"></textarea></label>
+    <label>Assign to<select id="proxyAssignMode">
+      <option value="empty">Accounts without a proxy only</option>
+      <option value="all">All accounts (replace existing)</option></select></label>
+    <p id="proxyImportResult" class="send-result">Proxies are assigned in order, round-robin. Passwords stay on this PC only.</p>
+    <div class="modal-actions"><button id="proxyImportCancel" class="ghost">Cancel</button><button id="proxyImportGo" class="add-btn">Import &amp; Assign</button></div>
+  </div>
+</div>
+<div id="healthModal" class="modal hidden">
+  <div class="modal-card wide">
+    <h3>🩺 Account Health Check</h3>
+    <label class="check"><input type="checkbox" id="healthOpenClosed" checked> Open closed accounts first for a live check</label>
+    <div id="healthBody" class="health-body"></div>
+    <div class="modal-actions"><button id="healthClose" class="ghost">Close</button></div>
+  </div>
+</div>
+<div id="toast" class="toast hidden"></div>
+<script src="app.js"></script>
+</body>
+</html>
