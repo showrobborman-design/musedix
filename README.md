@@ -1,4 +1,61 @@
-# MuseDix v1.2.0
+# MuseDix v1.5.2
+## New in v1.5.2 — Full-screen Settings
+- **⚙ Settings opens full screen**: a wide page filling the whole window — General, Updates, License, Backup / Restore, Safety, Backup History, Appearance, PIN Lock and Google Drive Sync sit side by side in a multi-column grid, so there is no more long narrow panel to scroll through.
+- **Sticky header + footer**: Save Settings and ✕ Close stay visible at the top, Close / Save Settings at the bottom. Esc also closes. On a small window the grid folds to one column.
+
+## v1.5.1
+## New in v1.5.1 — Sidebar menu collapse (compact clean view)
+- **☰ Hide / Show Menu**: the ☰ button at the top of the sidebar (or **Ctrl+M**) folds all menu buttons away — only the logo, **＋ Add New Account**, search and your account list stay, so the sidebar looks clean, not cluttered. A **☰ Show Menu** bar brings everything back.
+- **Section fold**: **Tools**, **Sort & Groups** and **More** each have a ▾ header — click to fold/unfold just that section.
+- **Remembered**: hidden/folded state is saved in settings and restored on the next start. Also in Settings → Appearance → *Hide sidebar menu buttons*.
+
+## v1.5.0
+## New in v1.5.0 — Pro Tools: all 50 multi-account browser ideas
+Open **🧰 Pro Tools — 50 Features** in the sidebar. Per-account fingerprint settings live in Edit Account.
+1. **Fingerprint profile** per account (Edit Account → Fingerprint) · 2. **User-Agent** presets/custom (real) · 3. **Timezone** (page-level) · 4. **Language** (real Accept-Language + page) · 5. **WebRTC leak block** · 6. **Canvas noise** · 7. **Screen resolution** window size · 8. **Cookie import/export** (keep file private) · 9. **Session clone** with login cookies · 10. **Proxy chain** stored/tested (Electron applies one proxy — first hop) · 11. **IP check** · 12. **DNS leak check** (partial, honest note in app) · 13. **Warm-up timer** · 14. **Activity log** · 15. **Team invite** codes · 16. **Roles** admin/editor/viewer (local) · 17. **Shared account** names · 18. **Audit trail** · 19. **Local API** 127.0.0.1 + token · 20. **Automation** steps · 21. **Macro record/save/run** · 22. **Bulk open/close** · 23. **Tab restore** · 24. **Bookmarks** per account · 25. **Extensions per profile** (unpacked folder) · 26. **Download folder** per account · 27. **Password vault** AES-256 · 28. **2FA TOTP store** · 29. **OTP autofill** manual click · 30. **Health score** · 31. **Risk warnings** · 32. **Login location history** · 33. **Device name** · 34. **Browser version** · 35. **Font list** profile · 36. **Hardware** cores/memory · 37. **Battery** · 38. **Geolocation** lat/lng · 39. **Clipboard off** · 40. **Screenshot watermark** · 41. **Session timeout lock** · 42. **Idle auto-close** · 43. **Memory saver** · 44. **CPU limit** (background throttling; no hard cap in Electron) · 45. **Network monitor** · 46. **Data usage** per account · 47. **Backup key file** + recovery key · 48. **Sync conflict merge** (same-name merge) · 49. **Mobile view** · 50. **White-label** brand name/logo.
+Honest limits: UA, language header, geolocation and window size are real. Timezone/canvas/hardware/battery/WebRTC/fonts are best-effort page-level overrides. TLS/GPU fingerprint, true multi-hop proxy chains and full DNS leak proof are not possible inside Electron. Team/roles are local records (no MuseDix cloud server).
+
+## v1.4.0
+## New in v1.4.0 — the 5 most-needed updates
+1. **Token-low account suggestion**: when an account runs low, MuseDix suggests the best other account (logged in, most tokens left, open window first) in a banner with one-click **Open** — also in the Windows notification.
+2. **Daily auto login check**: every 6/12/24/48 hours (Settings) MuseDix checks every account's login — closed accounts are checked in a hidden background window — and notifies you if any account is logged out. **✅ Daily Login Check** button runs it now.
+3. **Backup history / restore points**: Settings → Backup History. Create a restore point any time, restore or delete old ones (last 20 kept). One is made automatically every day and before any Replace restore; restoring first makes a safety point.
+4. **Remote update download + install**: Check Update now downloads the new EXE from GitHub (progress shown, SHA-256 verified when the update file provides it) and asks **Install now?** — the installer opens for you. Update check also runs on start (Settings toggle).
+5. **Dead proxy auto-disable**: Check All Proxies (sidebar/Settings) tests every proxy; after the set number of failed checks (default 3) a dead proxy is auto-disabled and the account falls back to Direct, shown as **⚠ Proxy OFF (dead)** with a Re-enable button. Health Check failures count too; a successful test resets the count.
+
+## v1.3.0
+## New in v1.3.0 — all 20 updates + Google Drive sync
+1. **Clone account** (⧉): copies name/note/tag/group/proxy into a fresh isolated profile (login does not copy — sign in fresh).
+2. **Bulk add**: ＋＋ Bulk Add — one account per line, `Name | Group | Note`.
+3. **Color tag**: short tag per account (VIP, Client…) shown as a colored chip.
+4. **Last used**: every row shows how long ago the account was opened.
+5. **Total tokens**: sidebar total across accounts (known values only, unknown counted separately).
+6. **Low-token highlight**: rows at/below your alert threshold glow red.
+7. **Proxy country**: Test Proxy / Health Check now shows the exit country with flag.
+8. **Proxy speed**: proxy test time (ms) saved and shown in the row.
+9. **Open history**: 📈 modal lists the last times the account was opened.
+10. **Message templates**: save/delete reusable messages in Send to All.
+11. **Scheduled message**: pick a date/time in Send to All; MuseDix sends it then (app must be running) and notifies you.
+12. **PIN lock**: Settings → PIN Lock (4-8 digits, salted hash only). Lock button in the sidebar.
+13. **Minimize to tray**: Settings toggle; closing the main window hides it to the system tray.
+14. **Start with Windows**: Settings toggle (Windows only).
+15. **Tile view**: ▦ Tile Windows arranges all open account windows in a grid.
+16. **CSV export**: ⬇ Export CSV — account list with login, tokens, proxy, last opened.
+17. **Note search**: search matches name, note, tag, group and proxy host.
+18. **Theme picker**: 6 accent color pairs in Settings → Appearance.
+19. **Font size**: 12-18px slider in Settings → Appearance.
+20. **Crash recovery**: if MuseDix closes unexpectedly, accounts that were open reopen on next start (Settings toggle).
+
+## ☁ Google Drive Backup / Sync — use the same profiles on any PC
+Settings → **Google Drive Backup / Sync**:
+- Set a **sync password** (at least 6 characters). The sync file is **AES-256 encrypted** and includes accounts, settings, proxies **and login cookies**, so restoring on another PC brings back the same logged-in profiles. Some logins may still ask to sign in again if Muse expires the session.
+- **Direct Google Drive**: create your own OAuth client once (Google Cloud Console → enable **Drive API** → OAuth client ID, type Desktop), paste Client ID + Secret, click **Connect Google Drive**, allow access in the browser. Then **Sync Now to Drive** / **Restore from Drive**. The file lives in Drive's hidden app folder (`drive.appdata` scope — MuseDix cannot see your other Drive files).
+- **Drive folder**: if you use Google Drive for Desktop, **Choose Drive Folder** and use Sync/Restore to Folder — no OAuth setup needed.
+- **Encrypted file**: Export/Import the encrypted sync file manually.
+- **Auto backup**: tick Auto backup (every 1/6/12/24 hours) and **Save Password for Auto Backup** (stored encrypted on this PC where Windows allows). Auto backup uses Drive if connected, otherwise the chosen folder.
+- Restore mode: **Merge** adds accounts; **Replace All** swaps the whole list. Never share the sync password or sync file — whoever has both can use your logged-in profiles.
+
+## v1.2.0
 ## New in v1.2.0 — all 10 updates
 1. **Search + sort**: search by name, note, group or proxy host; sort by group, name, tokens high→low, tokens low→high, or recently opened (sidebar dropdown, remembered).
 2. **Pin account**: 📌 button pins an account to the top of the list.

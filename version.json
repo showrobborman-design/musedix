@@ -1,5 +1,7 @@
 {
-  "version": "1.3.0",
+  "version": "1.5.2",
   "url": "https://github.com/showrobborman-design/musedix/releases/latest",
-  "notes": "MuseDix v1.3.0 - clone, bulk add, tags, total tokens, proxy country/speed, templates, scheduled messages, PIN lock, tray, tile view, CSV, accent/font, crash recovery, Google Drive encrypted sync"
+  "downloadUrl": "https://github.com/showrobborman-design/musedix/releases/download/v1.5.2/MuseDix-1.5.2.exe",
+  "fileName": "MuseDix-1.5.2.exe",
+  "notes": "MuseDix v1.5.2 - Full-screen Settings: settings open as a wide full-screen page with all sections in a multi-column grid (General, Updates, License, Backup, Safety, Appearance, PIN, Google Drive Sync), sticky header/footer with Save and Close - no more long narrow panel"
 }
