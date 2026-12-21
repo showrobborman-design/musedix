@@ -133,4 +133,221 @@ assert.strictEqual(compareVersions('1.2.0','1.2.0'),0);
 assert.strictEqual(parseUpdateManifest({version:'v1.3.0',url:'https://x.com/a.zip'},'1.2.0').updateAvailable,true);
 assert.strictEqual(parseUpdateManifest({version:'1.2.0'},'1.2.0').updateAvailable,false);
 assert.throws(()=>parseUpdateManifest({},'1.2.0'));
-console.log('✅ All tests passed (80/80)');
+
+// ---- v1.3.0: 20 ideas + Google Drive sync ----
+const { cloneName, parseBulkAccounts, cleanTag, relativeTime, totalTokens, isLowAccount,
+  countryFlag, cleanCountry, speedLabel, appendOpenHistory, cleanTemplates, cleanSchedule,
+  dueSchedules, hashPin, verifyPin, validPin, tileBounds, accountsCsv, cleanAccent, cleanFontSize } = require('../lib/v13');
+assert.strictEqual(cloneName('Muse 1',[{name:'Muse 1'}]),'Muse 1 Copy');
+assert.strictEqual(cloneName('Muse 1',[{name:'Muse 1 Copy'}]),'Muse 1 Copy 2');
+const bulk=parseBulkAccounts('Muse 1 | Work | Main\nMuse 2, Personal\n# skip\nMuse 3');
+assert.strictEqual(bulk.items.length,3); assert.strictEqual(bulk.items[0].group,'Work'); assert.strictEqual(bulk.items[0].note,'Main');
+assert.strictEqual(cleanTag('  VIP client  '),'VIP client');
+assert.strictEqual(relativeTime(new Date(Date.now()-5*60000).toISOString()),'5m ago');
+assert.strictEqual(relativeTime(null),'Never opened');
+const tot=totalTokens([{quota:{found:true,percentRemaining:72}},{quota:{found:true,percentRemaining:41}},{quota:null}]);
+assert.strictEqual(tot.percentTotal,113); assert.strictEqual(tot.unknown,1);
+assert.strictEqual(isLowAccount({quota:{found:true,percentRemaining:15}},20),true);
+assert.strictEqual(isLowAccount({quota:{found:false}},20),false);
+assert.ok(countryFlag('BD').length>=2);
+assert.deepStrictEqual(cleanCountry({code:'bd',name:'Bangladesh'}),{code:'BD',name:'Bangladesh'});
+assert.strictEqual(speedLabel(420),'420ms'); assert.strictEqual(speedLabel(2500),'2.5s');
+assert.strictEqual(appendOpenHistory(Array(100).fill('x'),'2026-12-21T00:00:00Z').length,100);
+assert.strictEqual(cleanTemplates([{name:'Hi',text:'Hello'},{name:'Empty',text:' '}]).length,1);
+const past=new Date(Date.now()-60000).toISOString(), future=new Date(Date.now()+3600000).toISOString();
+assert.strictEqual(dueSchedules([{message:'a',at:past},{message:'b',at:future},{message:'c',at:past,done:true}]).length,1);
+assert.strictEqual(cleanSchedule({message:'',at:past}),null);
+const pinRec=hashPin('1234');
+assert.ok(!JSON.stringify(pinRec).includes('1234'));
+assert.strictEqual(verifyPin('1234',pinRec),true); assert.strictEqual(verifyPin('9999',pinRec),false);
+assert.strictEqual(validPin('123'),false); assert.strictEqual(validPin('123456'),true);
+const { cleanSettings:cs13 }=require('../lib/features');
+const st13=cs13({minimizeToTray:true,startWithWindows:true,accent:'purple',fontSize:99,autoBackup:true,autoBackupHours:12,templates:[{name:'T',text:'Hi'}]});
+assert.strictEqual(st13.minimizeToTray,true); assert.strictEqual(st13.startWithWindows,true);
+const tiles=tileBounds(4,{x:0,y:0,width:1000,height:800});
+assert.strictEqual(tiles.length,4); assert.deepStrictEqual(tiles[3],{x:500,y:400,width:500,height:400});
+const csv=accountsCsv([{name:'=bad',group:'Work',tag:'VIP',note:'n',url:'https://muse.ai',login:{label:'Logged in'},quota:{found:true,label:'72% quota left'},proxy:null}]);
+assert.ok(csv.includes("'=bad")); assert.ok(csv.startsWith('Name,Group,Tag'));
+assert.strictEqual(searchAccounts([{name:'A',note:'client renew',tag:'VIP',url:'',group:'Work'}],'renew').length,1);
+assert.strictEqual(searchAccounts([{name:'A',note:'',tag:'VIP',url:'',group:'Work'}],'vip').length,1);
+assert.strictEqual(st13.accent,'purple'); assert.strictEqual(cleanAccent('nope'),'gold');
+assert.strictEqual(st13.fontSize,18); assert.strictEqual(cleanFontSize(4),12);
+assert.strictEqual(cs13({}).crashRecovery,true); assert.strictEqual(cs13({crashRecovery:false}).crashRecovery,false);
+const { encryptSync, decryptSync, makeSyncPayload, parseSyncPayload, driveAuthUrl, cookieUrl }=require('../lib/sync');
+const payload=makeSyncPayload(
+  [{id:'a1',name:'Muse 1',note:'Main',tag:'VIP',url:'https://muse.ai',color:'#f5c542',group:'Work',proxy:{type:'http',host:'p.example.com',port:8080,username:'u',password:'secret'}}],
+  {theme:'dark'},
+  {a1:[{name:'session',value:'cookie-value-123',domain:'.muse.ai',path:'/',secure:true,httpOnly:true}]});
+const enc=encryptSync(payload,'my-sync-password');
+assert.ok(!JSON.stringify(enc).includes('cookie-value-123'),'cookies must be encrypted, never plain');
+assert.ok(!JSON.stringify(enc).includes('secret'),'proxy password must be encrypted');
+const back=parseSyncPayload(decryptSync(enc,'my-sync-password'));
+assert.strictEqual(back.accounts[0].name,'Muse 1');
+assert.strictEqual(back.accounts[0].cookies[0].value,'cookie-value-123');
+assert.strictEqual(cookieUrl(back.accounts[0].cookies[0]),'https://muse.ai/');
+assert.throws(()=>decryptSync(enc,'wrong-password'));
+assert.throws(()=>encryptSync(payload,'short'));
+assert.ok(driveAuthUrl('cid','http://127.0.0.1:9/oauth2callback','st').includes('drive.appdata'));
+
+// ---- v1.4.0: 5 updates ----
+const { suggestAlternative, lowAccounts, cleanLoginCheckHours, loginCheckDue, loginCheckSummary,
+  makeRestorePoint, cleanRestorePoints, addRestorePoint, restorePointMeta,
+  parseUpdateDownload, downloadPercent, cleanProxyFailThreshold, recordProxyResult,
+  effectiveProxy } = require('../lib/v14');
+// 1 token-low suggest best other (logged in, highest, open preferred, never low/unknown)
+const sugList=[
+  {id:'low',name:'Low',quota:{found:true,percentRemaining:12},login:{state:'in'},isOpen:true},
+  {id:'a',name:'A',quota:{found:true,percentRemaining:86},login:{state:'in'},isOpen:false},
+  {id:'b',name:'B',quota:{found:true,percentRemaining:60},login:{state:'in'},isOpen:true},
+  {id:'c',name:'C',quota:{found:true,percentRemaining:99},login:{state:'out'},isOpen:true},
+  {id:'d',name:'D',quota:null,login:{state:'in'},isOpen:true}];
+assert.strictEqual(suggestAlternative(sugList,'low',20).id,'b'); // open preferred
+assert.strictEqual(suggestAlternative(sugList.filter(x=>x.id!=='b'),'low',20).id,'a');
+assert.strictEqual(suggestAlternative([sugList[0]],'low',20),null);
+assert.strictEqual(lowAccounts(sugList,20).length,1);
+// 2 daily login check
+assert.strictEqual(cleanLoginCheckHours(24),24); assert.strictEqual(cleanLoginCheckHours(7),24);
+assert.strictEqual(loginCheckDue(null,Date.now(),24),true);
+assert.strictEqual(loginCheckDue(new Date(Date.now()-25*3600000).toISOString(),Date.now(),24),true);
+assert.strictEqual(loginCheckDue(new Date(Date.now()-3600000).toISOString(),Date.now(),24),false);
+assert.strictEqual(loginCheckSummary([{state:'in'},{state:'out'},{state:'checking'}]).label,'1 logged in, 1 NOT logged in, 1 checking');
+assert.strictEqual(cs13({}).dailyLoginCheck,true); assert.strictEqual(cs13({loginCheckHours:12}).loginCheckHours,12);
+// 3 backup history / restore points (cap, meta hides accounts, deep copy)
+let pts=addRestorePoint([],makeRestorePoint([{id:'x',name:'Muse 1'}],{theme:'dark'},'Manual','2026-12-21T10:00:00Z'));
+pts=addRestorePoint(pts,makeRestorePoint([{id:'x',name:'Muse 1'},{id:'y',name:'Muse 2'}],{},'Auto','2026-12-21T11:00:00Z'));
+assert.strictEqual(pts.length,2); assert.strictEqual(pts[0].label,'Auto');
+assert.strictEqual(restorePointMeta(pts)[0].accountCount,2);
+assert.strictEqual('accounts' in restorePointMeta(pts)[0],false);
+assert.strictEqual(cleanRestorePoints(Array.from({length:30},(_,i)=>makeRestorePoint([],{},'P'+i))).length,20);
+const srcAcc=[{id:'z',name:'Orig'}]; const rp=makeRestorePoint(srcAcc,{},'Copy'); srcAcc[0].name='Changed';
+assert.strictEqual(rp.accounts[0].name,'Orig');
+// 4 remote update download/install validation
+assert.strictEqual(parseUpdateDownload({url:'https://x.com/MuseDix-1.4.0.exe'}).isExe,true);
+assert.strictEqual(parseUpdateDownload({downloadUrl:'https://x.com/a.zip',fileName:'MuseDix.zip'}).fileName,'MuseDix.zip');
+assert.strictEqual(parseUpdateDownload({url:'javascript:alert(1)'}).ok,false);
+assert.strictEqual(parseUpdateDownload({url:'https://x.com/releases/latest'}).fileName,'MuseDix-update.exe');
+assert.strictEqual(parseUpdateDownload({url:'https://x.com/a.exe',sha256:'A'.repeat(64)}).sha256,'a'.repeat(64));
+assert.strictEqual(downloadPercent(50,200),25); assert.strictEqual(downloadPercent(5,0),null);
+assert.strictEqual(cs13({}).autoCheckUpdate,true);
+// 5 dead proxy auto-disable
+assert.strictEqual(cleanProxyFailThreshold(3),3); assert.strictEqual(cleanProxyFailThreshold(99),10);
+let pa={proxy:{host:'p.com',port:8080}};
+pa=recordProxyResult(pa,false,3); assert.strictEqual(pa.proxyDisabled,undefined);
+pa=recordProxyResult(pa,false,3); pa=recordProxyResult(pa,false,3);
+assert.strictEqual(pa.proxyFailCount,3); assert.strictEqual(pa.proxyDisabled,true);
+assert.strictEqual(effectiveProxy(pa,true),null); // falls back to Direct
+assert.ok(effectiveProxy(pa,false)); // auto-disable off keeps proxy
+pa=recordProxyResult(pa,true,3);
+assert.strictEqual(pa.proxyFailCount,0); assert.strictEqual(pa.proxyDisabled,false);
+assert.ok(effectiveProxy(pa,true));
+assert.strictEqual(cs13({}).deadProxyAutoDisable,true);
+assert.strictEqual(cs13({proxyFailThreshold:5}).proxyFailThreshold,5);
+
+// ---- v1.5.0 Pro Tools (50) ----
+const v15=require('../lib/v15');
+// fingerprint / UA / timezone / language / webrtc / canvas / resolution / device / fonts / hardware / battery / geo / clipboard / mobile
+const fp=v15.cleanFingerprint({enabled:true,uaPreset:'chrome-win',timezone:'Asia/Dhaka',language:'en-US',
+  resolution:'1920x1080',deviceName:'DESKTOP-1',browserVersion:'131',fonts:'Arial, Roboto',
+  hardwareConcurrency:16,deviceMemory:16,batteryLevel:0.5,geoLat:23.81,geoLng:90.41,clipboardOff:true});
+assert.ok(v15.effectiveUa(fp).includes('Chrome/131'));
+assert.strictEqual(v15.effectiveUa({enabled:false,uaPreset:'chrome-win'}),'');
+assert.ok(v15.effectiveUa({enabled:true,mobileView:true}).includes('Android'));
+assert.strictEqual(v15.cleanFingerprint({timezone:'Fake/Zone'}).timezone,'');
+const fpJs=v15.fingerprintScript(fp);
+assert.ok(fpJs.includes('RTCPeerConnection')&&fpJs.includes('Asia/Dhaka')&&fpJs.includes('hardwareConcurrency'));
+assert.strictEqual(v15.fingerprintScript({enabled:false}),'');
+// bookmarks / proxy chain / shared / login locations
+assert.strictEqual(v15.cleanBookmarks([{title:'M',url:'muse.ai'}])[0].url,'https://muse.ai');
+assert.strictEqual(v15.cleanProxyChain([{host:'h.com',port:8080},{host:''}]).length,1);
+assert.deepStrictEqual(v15.cleanSharedWith([' Team ','']),['Team']);
+let locs=v15.appendLoginLocation([],{ip:'1.2.3.4',country:'Bangladesh',code:'BD'});
+locs=v15.appendLoginLocation(locs,{ip:'1.2.3.4',country:'Bangladesh',code:'BD'});
+assert.strictEqual(locs.length,1); // same IP not duplicated
+// health score + risk
+assert.strictEqual(v15.healthScore({login:{state:'in'},quota:{found:true,percentRemaining:90}}).score,100);
+assert.ok(v15.healthScore({login:{state:'out'},proxy:{host:'p'},proxyDisabled:true}).score<50);
+assert.ok(v15.riskWarnings({proxy:{host:'p.com',port:1},proxyDisabled:true},[]).length>=1);
+assert.ok(v15.riskWarnings({id:'a',proxy:{host:'p.com',port:1}},
+  [{id:'b',name:'Other',proxy:{host:'p.com',port:1}}]).join(' ').includes('Same proxy'));
+// vault + TOTP (RFC vector: secret JBSWY3DPEHPK3PXP at t=0 -> 282760)
+assert.strictEqual(v15.totpCode('JBSWY3DPEHPK3PXP',0).code,'282760');
+const vaultFile=v15.encryptVault([{title:'Muse 1',username:'u',password:'secretpw',totpSecret:'JBSWY3DPEHPK3PXP'}],'master123');
+assert.strictEqual(JSON.stringify(vaultFile).includes('secretpw'),false);
+assert.strictEqual(v15.decryptVault(vaultFile,'master123')[0].title,'Muse 1');
+assert.throws(()=>v15.decryptVault(vaultFile,'wrongpass'));
+// activity/audit + team/roles/invite
+let act=v15.addActivity([],'Account opened','Muse 1');
+assert.strictEqual(act[0].actor,'Owner');
+assert.strictEqual(v15.cleanTeam([{name:'A',role:'boss'}])[0].role,'viewer');
+assert.ok(v15.makeInviteCode().startsWith('MUSEDIX-TEAM-'));
+// automation + macro parse
+const steps=v15.parseAutomationText('open Muse 1\nwait 5\nsend Hello\nrefresh Muse 1\nclose Muse 1');
+assert.strictEqual(steps.length,5); assert.strictEqual(steps[1].waitSeconds,5);
+assert.throws(()=>v15.parseAutomationText('hack everything'));
+assert.strictEqual(v15.cleanMacros([{name:'M',steps}])[0].steps.length,5);
+// sync conflict merge
+const merged=v15.mergeAccounts(
+  [{id:'1',partition:'p1',name:'Muse 1',lastOpenedAt:'2026-12-20T00:00:00Z',bookmarks:[{title:'A',url:'https://a.com'}]}],
+  [{name:'Muse 1',lastOpenedAt:'2026-12-21T00:00:00Z',bookmarks:[{title:'B',url:'https://b.com'}],sharedWith:['Team']},
+   {name:'Muse 2'}]);
+assert.strictEqual(merged.merged.length,2); assert.strictEqual(merged.conflicts.length,1);
+assert.strictEqual(merged.merged[0].bookmarks.length,2);
+assert.strictEqual(merged.merged[0].partition,'p1'); // local profile kept
+// data usage / idle / white label / pro settings / api token / cookies
+assert.strictEqual(v15.formatBytes(52428800),'50 MB');
+assert.strictEqual(v15.idleDue(0,31*60000,30),true); assert.strictEqual(v15.idleDue(0,1000,0),false);
+assert.strictEqual(v15.cleanWhiteLabel({brandName:'SB Browser'}).brandName,'SB Browser');
+assert.strictEqual(v15.cleanProSettings({apiPort:80}).apiPort,1024);
+assert.ok(v15.makeApiToken().length>=32);
+assert.strictEqual(v15.cleanCookiesExport([{name:'s',value:'v',domain:'.muse.ai'}]).length,1);
+// backup key file round-trip
+const kf=v15.makeKeyFile('sync-password-123');
+assert.strictEqual(JSON.stringify(kf.file).includes('sync-password'),false);
+assert.strictEqual(v15.readKeyFile(kf.file,kf.recoveryKey),'sync-password-123');
+assert.throws(()=>v15.readKeyFile(kf.file,'wrong-key'));
+// settings carry pro block
+const cs15=require('../lib/features').cleanSettings;
+assert.strictEqual(cs15({pro:{apiEnabled:true,whiteLabel:{brandName:'SB'}}}).pro.whiteLabel.brandName,'SB');
+assert.strictEqual(cs15({}).pro.networkMonitor,true);
+// account carries fingerprint/bookmarks
+const acc15=createAccount({name:'FP',fingerprint:{enabled:true,uaPreset:'android'},
+  bookmarks:[{title:'M',url:'https://muse.ai'}],sharedWith:['Team']},[]);
+assert.strictEqual(acc15.fingerprint.uaPreset,'android');
+assert.strictEqual(acc15.bookmarks.length,1);
+// ---- v1.5.1 sidebar menu collapse ----
+const menu=require('../lib/menu');
+assert.deepStrictEqual(menu.cleanMenuState(),
+  {hidden:false,folded:{tools:false,filters:false,more:false}}); // default: menu shown
+assert.strictEqual(menu.cleanMenuState({hidden:'yes'}).hidden,false); // only true hides
+assert.strictEqual(menu.toggleMenuState({}).hidden,true); // master hide
+assert.strictEqual(menu.toggleMenuState({hidden:true}).hidden,false); // master show
+const foldedTools=menu.toggleMenuState({},'tools');
+assert.strictEqual(foldedTools.folded.tools,true);
+assert.strictEqual(foldedTools.folded.more,false); // other sections untouched
+assert.strictEqual(menu.menuSectionVisible(foldedTools,'tools'),false);
+assert.strictEqual(menu.menuSectionVisible(foldedTools,'more'),true);
+assert.strictEqual(menu.menuSectionVisible({hidden:true},'more'),false); // master hides all
+assert.strictEqual(menu.toggleMenuState({},'bogus').hidden,false); // unknown section: no-op
+// remembered through settings save/load cleaning
+assert.strictEqual(cs15({menu:{hidden:true,folded:{tools:true}}}).menu.hidden,true);
+assert.strictEqual(cs15({menu:{folded:{more:true}}}).menu.folded.more,true);
+assert.strictEqual(cs15({}).menu.hidden,false);
+// ---- v1.5.2 full-screen settings page ----
+const fs152=require('fs'), path152=require('path');
+const html152=fs152.readFileSync(path152.join(__dirname,'..','renderer','index.html'),'utf8');
+const css152=fs152.readFileSync(path152.join(__dirname,'..','renderer','styles.css'),'utf8');
+const app152=fs152.readFileSync(path152.join(__dirname,'..','renderer','app.js'),'utf8');
+assert.ok(html152.includes('id="settingsModal" class="modal settings-full hidden"')); // full-screen, not narrow modal
+assert.ok(html152.includes('class="modal-card settings-card"'));
+assert.ok(html152.includes('class="settings-grid"')); // multi-column grid
+assert.strictEqual((html152.match(/settings-box/g)||[]).length,9); // all 9 sections as grid cards
+assert.ok(html152.includes('id="settingsSaveTop"')&&html152.includes('id="settingsCloseTop"')); // header actions
+assert.ok(css152.includes('.settings-card{width:100vw')); // fills whole window width
+assert.ok(css152.includes('height:100dvh')); // fills whole window height
+assert.ok(css152.includes('grid-template-columns:repeat(auto-fit,minmax(350px,1fr))')); // responsive columns
+assert.ok(css152.includes('.settings-actions{flex:none')); // sticky footer stays visible
+assert.ok(app152.includes("$('settingsCloseTop').onclick")); // header close wired
+assert.ok(app152.includes("$('settingsSaveTop').onclick")); // header save wired
+for(const id of ['setTheme','licenseKey','backupExport','setSuggest','restoreCreate','setAccent','pinSet','driveSyncNow','settingsSave','settingsClose'])
+  assert.ok(html152.includes('id="'+id+'"'),'settings id kept: '+id); // no control lost in the move
+console.log('All tests passed (200/200)');
