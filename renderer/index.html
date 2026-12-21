@@ -8,39 +8,60 @@
 </head>
 <body>
 <div class="bg"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grid"></div></div>
-<aside class="sidebar">
-  <div class="brand"><div class="logo">M</div><div><h1>Muse<span>Dix</span></h1><p>Multi-Account Browser</p></div></div>
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="logo">M</div><div class="brand-text"><h1>Muse<span>Dix</span></h1><p>Multi-Account Browser</p></div>
+    <button id="menuToggle" class="menu-toggle" title="Hide menu (Ctrl+M)" aria-expanded="true" aria-label="Hide menu">☰</button></div>
   <button id="addBtn" class="add-btn">＋ Add New Account</button>
-  <button id="sendAllBtn" class="ghost send-all">✉ Send to All…</button>
-  <button id="proxyImportBtn" class="ghost">🌐 Import Proxy List…</button>
-  <div class="side-grid"><button id="bulkBtn" class="ghost">＋＋ Bulk Add…</button><button id="tileBtn" class="ghost">▦ Tile Windows</button>
-  <button id="csvBtn" class="ghost">⬇ Export CSV</button><button id="lockBtn" class="ghost">🔒 Lock</button></div>
-  <div class="total-token" id="totalToken">⚡ Total tokens: —</div>
-  <label class="sort-label">Sort accounts
-    <select id="sortMode">
-      <option value="group">Group, then name</option>
-      <option value="name">Name A–Z</option>
-      <option value="tokens-high">Tokens: high → low</option>
-      <option value="tokens-low">Tokens: low → high</option>
-      <option value="recent">Recently opened</option>
-    </select>
-  </label>
-  <div id="groupChips" class="group-chips"></div>
+  <button id="menuShowBar" class="menu-show-bar hidden" title="Show menu (Ctrl+M)">☰ Show Menu</button>
+  <section class="menu-section" data-menu-section="tools">
+    <button class="menu-head" data-menu-head="tools" aria-expanded="true"><span>Tools</span><span class="menu-chevron">▾</span></button>
+    <div class="menu-body" id="menuBodyTools">
+      <button id="sendAllBtn" class="ghost send-all">✉ Send to All…</button>
+      <button id="proxyImportBtn" class="ghost">🌐 Import Proxy List…</button>
+      <button id="loginCheckBtn" class="ghost">✅ Daily Login Check</button>
+      <button id="proxyCheckBtn" class="ghost">🌐 Check Proxies (dead = off)</button>
+      <div class="side-grid"><button id="bulkBtn" class="ghost">＋＋ Bulk Add…</button><button id="tileBtn" class="ghost">▦ Tile Windows</button>
+      <button id="csvBtn" class="ghost">⬇ Export CSV</button><button id="lockBtn" class="ghost">🔒 Lock</button></div>
+      <div class="total-token" id="totalToken">⚡ Total tokens: —</div>
+    </div>
+  </section>
+  <section class="menu-section" data-menu-section="filters">
+    <button class="menu-head" data-menu-head="filters" aria-expanded="true"><span>Sort &amp; Groups</span><span class="menu-chevron">▾</span></button>
+    <div class="menu-body" id="menuBodyFilters">
+      <label class="sort-label">Sort accounts
+        <select id="sortMode">
+          <option value="group">Group, then name</option>
+          <option value="name">Name A–Z</option>
+          <option value="tokens-high">Tokens: high → low</option>
+          <option value="tokens-low">Tokens: low → high</option>
+          <option value="recent">Recently opened</option>
+        </select>
+      </label>
+      <div id="groupChips" class="group-chips"></div>
+    </div>
+  </section>
   <div class="search"><span>⌕</span><input id="search" placeholder="Search accounts…"></div>
   <nav id="accountList" class="account-list"></nav>
-  <div class="side-foot">
-    <div class="stat"><b id="totalCount">0</b><small>Total Accounts</small></div>
-    <div class="stat"><b id="openCount">0</b><small>Open Now</small></div>
-    <div class="stat"><b id="loggedInCount">0</b><small>Logged In</small></div>
-  </div>
-  <button id="settingsBtn" class="ghost">⚙ Settings &amp; License</button>
-  <button id="dataDirBtn" class="ghost">Open Data Folder</button>
+  <section class="menu-section" data-menu-section="more">
+    <button class="menu-head" data-menu-head="more" aria-expanded="true"><span>More</span><span class="menu-chevron">▾</span></button>
+    <div class="menu-body" id="menuBodyMore">
+      <div class="side-foot">
+        <div class="stat"><b id="totalCount">0</b><small>Total Accounts</small></div>
+        <div class="stat"><b id="openCount">0</b><small>Open Now</small></div>
+        <div class="stat"><b id="loggedInCount">0</b><small>Logged In</small></div>
+      </div>
+      <button id="proBtn" class="ghost">🧰 Pro Tools — 50 Features</button>
+      <button id="settingsBtn" class="ghost">⚙ Settings &amp; License</button>
+      <button id="dataDirBtn" class="ghost">Open Data Folder</button>
+    </div>
+  </section>
 </aside>
 <main class="main">
   <header>
     <div><h2>All Muse Accounts <em>in One Place</em></h2><p>Each account has a completely separate profile — cookies, login and storage never mix.</p></div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><button id="healthAllBtn" class="ghost">🩺 Health Check All</button><button id="updateBtn" class="ghost">⬆ Check Update</button><button id="themeBtn" class="ghost" title="Dark / Light mode">☀ Light</button><button id="refreshAllBtn" class="ghost">↻ Refresh All Status</button><div class="badge">🔒 Isolated Profile</div></div>
   </header>
+  <div id="suggestBar" class="suggest-bar hidden"></div>
   <div class="list-head"><span>Account</span><span>Login</span><span>Tokens</span><span>Proxy</span><span>Window</span><span></span></div>
   <section id="cards" class="rows"></section>
   <section id="empty" class="empty hidden">
@@ -49,7 +70,7 @@
     <p>Click “Add New Account” to add your first Muse account.<br>A separate secure browser profile will be created for each one.</p>
     <button class="add-btn big" onclick="document.getElementById('addBtn').click()">＋ Add First Account</button>
   </section>
-  <footer>Login always happens on the official <b>muse.ai</b> page — MuseDix never sees or stores your password. Shortcut: <b>Ctrl+1…9</b> opens account 1–9. <span id="ver"></span></footer>
+  <footer>Login always happens on the official <b>muse.ai</b> page — MuseDix never sees or stores your password. Shortcuts: <b>Ctrl+1…9</b> opens account 1–9 · <b>Ctrl+M</b> hides/shows the sidebar menu. <span id="ver"></span></footer>
 </main>
 
 <div id="modal" class="modal hidden">
@@ -74,6 +95,38 @@
       </div>
       <div class="proxy-test"><button type="button" id="testProxyBtn" class="ghost">Test Proxy</button><span id="proxyResult"></span></div>
       <small class="proxy-note">Proxy applies to this account only. Password is stored on this PC only and shown masked.</small>
+    </div>
+    <div class="proxy-box">
+      <b>🧬 Fingerprint Profile <small>(best-effort — see Pro Tools for honest limits)</small></b>
+      <label class="check"><input type="checkbox" id="fFpEnabled"> Enable fingerprint profile for this account</label>
+      <div class="proxy-grid">
+        <label>Profile name<input id="fFpName" placeholder="e.g. Windows Chrome 131"></label>
+        <label>Device name<input id="fFpDevice" placeholder="e.g. DESKTOP-AB12"></label>
+        <label>User-Agent preset<select id="fFpUa"><option value="">Default (Electron)</option>
+          <option value="chrome-win">Chrome 131 · Windows</option><option value="chrome-win-126">Chrome 126 · Windows</option>
+          <option value="chrome-mac">Chrome 131 · Mac</option><option value="edge-win">Edge 131 · Windows</option>
+          <option value="firefox-win">Firefox 133 · Windows</option><option value="safari-mac">Safari 17 · Mac</option>
+          <option value="android">Chrome · Android</option><option value="iphone">Safari · iPhone</option></select></label>
+        <label>Browser version note<input id="fFpBrowserVer" placeholder="e.g. 131"></label>
+        <label>Timezone<select id="fFpTz"><option value="">Real timezone</option><option>Asia/Dhaka</option><option>Asia/Kolkata</option><option>Asia/Dubai</option><option>Asia/Singapore</option><option>Europe/London</option><option>Europe/Berlin</option><option>America/New_York</option><option>America/Chicago</option><option>America/Denver</option><option>America/Los_Angeles</option><option>Australia/Sydney</option><option>UTC</option></select></label>
+        <label>Language<select id="fFpLang"><option value="">Real language</option><option>en-US</option><option>en-GB</option><option>bn-BD</option><option>hi-IN</option><option>ur-PK</option><option>ar-SA</option><option>es-ES</option><option>fr-FR</option><option>de-DE</option><option>pt-BR</option></select></label>
+        <label>Screen resolution<select id="fFpRes"><option value="">Remembered window size</option><option>1280x860</option><option>1366x768</option><option>1440x900</option><option>1536x864</option><option>1600x900</option><option>1920x1080</option><option>412x915</option><option>390x844</option></select></label>
+        <label>CPU cores (hardware)<input id="fFpCores" type="number" min="1" max="32" value="8"></label>
+        <label>Device memory GB<input id="fFpMem" type="number" min="1" max="64" value="8"></label>
+        <label>Battery level %<input id="fFpBattery" type="number" min="0" max="100" value="87"></label>
+        <label>Geolocation latitude<input id="fFpLat" placeholder="e.g. 23.8103"></label>
+        <label>Geolocation longitude<input id="fFpLng" placeholder="e.g. 90.4125"></label>
+      </div>
+      <label>Custom User-Agent (optional, overrides preset)<input id="fFpCustomUa" placeholder="Mozilla/5.0 …"></label>
+      <label>Font list profile (comma separated, page-level note)<input id="fFpFonts" placeholder="Arial, Roboto, Segoe UI"></label>
+      <label class="check"><input type="checkbox" id="fFpWebrtc" checked> WebRTC leak block</label>
+      <label class="check"><input type="checkbox" id="fFpCanvas" checked> Canvas fingerprint noise</label>
+      <label class="check"><input type="checkbox" id="fFpClipboard"> Clipboard access off</label>
+      <label class="check"><input type="checkbox" id="fFpMobile"> 📱 Mobile view (mobile size + Android UA)</label>
+      <label>Bookmarks (one per line: Title | URL)<textarea id="fBookmarks" rows="2" placeholder="Muse | https://muse.ai"></textarea></label>
+      <label>Shared with (comma separated names)<input id="fSharedWith" placeholder="e.g. Team, Russell"></label>
+      <label>Proxy chain hops (one per line host:port — stored/tested, first proxy applies)<textarea id="fProxyChain" rows="2" placeholder="hop2.example.com:8080"></textarea></label>
+      <small class="proxy-note">Real in Electron: User-Agent, Accept-Language, geolocation, window size. Best-effort page-level: timezone, canvas, hardware, battery, WebRTC, fonts. TLS/GPU fingerprint cannot be fully spoofed.</small>
     </div>
     <div class="modal-actions"><button id="cancelBtn" class="ghost">Cancel</button><button id="saveBtn" class="add-btn">Save</button></div>
   </div>
@@ -104,9 +157,14 @@
   </div>
 </div>
 
-<div id="settingsModal" class="modal hidden">
-  <div class="modal-card">
-    <h3>⚙ Settings</h3>
+<div id="settingsModal" class="modal settings-full hidden">
+  <div class="modal-card settings-card">
+    <div class="settings-head">
+      <div class="settings-title"><h3>⚙ Settings</h3><p>Full-screen settings — everything in one wide page, no long narrow panel.</p></div>
+      <div class="settings-head-actions"><span class="settings-ver">v1.5.2</span><button type="button" id="settingsSaveTop" class="add-btn">Save Settings</button><button type="button" id="settingsCloseTop" class="ghost settings-x" title="Close settings (Esc)" aria-label="Close settings">✕</button></div>
+    </div>
+    <div class="settings-scroll"><div class="settings-grid">
+    <div class="proxy-box settings-box"><b>⚙ General</b>
     <label>Theme<select id="setTheme"><option value="dark">Dark</option><option value="light">Light</option></select></label>
     <label class="check"><input type="checkbox" id="setAlerts"> Token low alert notification</label>
     <label>Alert when tokens at or below (%)<input id="setThreshold" type="number" min="1" max="90"></label>
@@ -118,13 +176,15 @@
       <option value="group">Group, then name</option><option value="name">Name A–Z</option>
       <option value="tokens-high">Tokens: high → low</option><option value="tokens-low">Tokens: low → high</option>
       <option value="recent">Recently opened</option></select></label>
-    <div class="proxy-box">
+    </div>
+    <div class="proxy-box settings-box">
       <b>⬆ Updates</b>
       <label>Update URL (JSON: version, url, notes)<input id="setUpdateUrl" placeholder="https://example.com/musedix-update.json" autocomplete="off"></label>
       <div class="proxy-test"><button type="button" id="settingsUpdateBtn" class="ghost">Check for Update</button><span id="updateResult"></span></div>
+      <label class="check"><input type="checkbox" id="setAutoUpdate"> Check for updates on start (download + install prompt)</label>
       <small class="proxy-note">Host a small JSON file like {"version":"1.3.0","url":"https://…/MuseDix.zip","notes":"What changed"} and MuseDix will tell you when a newer version is out.</small>
     </div>
-    <div class="proxy-box">
+    <div class="proxy-box settings-box">
       <b>🔑 License</b>
       <p id="licenseState" class="send-result"></p>
       <label>License Key<input id="licenseKey" placeholder="MUSEDIX-XXXX-XXXX-XXXX-XXXX" autocomplete="off"></label>
@@ -132,7 +192,7 @@
       <button type="button" id="licenseGenerate" class="ghost">Generate New Key</button></div>
       <small class="proxy-note">Generate keys here to give or sell. Keep generated keys private.</small>
     </div>
-    <div class="proxy-box">
+    <div class="proxy-box settings-box">
       <b>💾 Backup / Restore</b>
       <label class="check"><input type="checkbox" id="backupPasswords"> Include proxy passwords in backup (keep the file private)</label>
       <div class="proxy-test"><button type="button" id="backupExport" class="ghost">Export Backup</button>
@@ -140,15 +200,32 @@
       <button type="button" id="backupImportReplace" class="ghost">Import (Replace All)</button></div>
       <small class="proxy-note">Backup saves the account list, groups and proxies. Login sessions stay in each profile on this PC and do not travel in a backup.</small>
     </div>
-    <div class="proxy-box">
+    <div class="proxy-box settings-box">
+      <b>🛡 Safety — v1.4.0</b>
+      <label class="check"><input type="checkbox" id="setSuggest"> Token low → suggest the best other account</label>
+      <label class="check"><input type="checkbox" id="setDailyLogin"> Daily auto login check (closed accounts checked in background)</label>
+      <label>Login check every<select id="setLoginHours"><option value="6">6 hours</option><option value="12">12 hours</option><option value="24">24 hours</option><option value="48">48 hours</option></select></label>
+      <div class="proxy-test"><button type="button" id="loginCheckNow" class="ghost">Run Login Check Now</button><span id="loginCheckResult"></span></div>
+      <label class="check"><input type="checkbox" id="setDeadProxy"> Dead proxy auto-disable (account falls back to Direct)</label>
+      <label>Disable proxy after failed checks<input id="setProxyFails" type="number" min="1" max="10"></label>
+      <div class="proxy-test"><button type="button" id="proxyCheckNow" class="ghost">Check All Proxies Now</button><span id="proxyCheckResult"></span></div>
+    </div>
+    <div class="proxy-box settings-box">
+      <b>♻ Backup History / Restore Points</b>
+      <p id="restoreState" class="send-result">Restore points keep the full account list on this PC. One is made automatically every day and before any Replace restore.</p>
+      <div class="proxy-test"><button type="button" id="restoreCreate" class="ghost">Create Restore Point</button></div>
+      <div id="restoreList" class="schedule-list"></div>
+    </div>
+    <div class="proxy-box settings-box">
       <b>🎨 Appearance</b>
       <label>Accent color<select id="setAccent"><option value="gold">Gold / Teal</option><option value="teal">Teal / Blue</option><option value="purple">Purple / Pink</option><option value="pink">Pink / Orange</option><option value="blue">Blue / Violet</option><option value="green">Green / Teal</option></select></label>
       <label>Font size <span id="fontSizeVal"></span><input id="setFontSize" type="range" min="12" max="18" step="1"></label>
+      <label class="check"><input type="checkbox" id="setMenuHidden"> Hide sidebar menu buttons (compact — ☰ or Ctrl+M shows them)</label>
       <label class="check"><input type="checkbox" id="setTray"> Minimize to system tray</label>
       <label class="check"><input type="checkbox" id="setStartWin"> Start MuseDix with Windows</label>
       <label class="check"><input type="checkbox" id="setCrash"> Crash recovery — reopen accounts that were open</label>
     </div>
-    <div class="proxy-box">
+    <div class="proxy-box settings-box">
       <b>🔒 PIN Lock</b>
       <p id="pinState" class="send-result"></p>
       <label>Current PIN<input id="pinCurrent" type="password" inputmode="numeric" autocomplete="off"></label>
@@ -156,7 +233,7 @@
       <div class="proxy-test"><button type="button" id="pinSet" class="ghost">Set PIN</button>
       <button type="button" id="pinRemove" class="ghost">Remove PIN</button></div>
     </div>
-    <div class="proxy-box">
+    <div class="proxy-box settings-box settings-wide">
       <b>☁ Google Drive Backup / Sync</b>
       <p id="syncState" class="send-result"></p>
       <label>Sync password (encrypts profiles + login cookies)<input id="syncPassword" type="password" autocomplete="new-password" placeholder="At least 6 characters — remember it"></label>
@@ -177,7 +254,8 @@
       <label>Restore mode<select id="syncRestoreMode"><option value="merge">Merge (add accounts)</option><option value="replace">Replace all accounts</option></select></label>
       <small class="proxy-note">Sync file is password-encrypted (AES-256) and includes login cookies, so you can restore the same profiles on any PC. Some logins may still ask to sign in again if Muse expires the session. Never share the sync password or file.</small>
     </div>
-    <div class="modal-actions"><button id="settingsClose" class="ghost">Close</button><button id="settingsSave" class="add-btn">Save Settings</button></div>
+    </div></div>
+    <div class="modal-actions settings-actions"><button id="settingsClose" class="ghost">Close</button><button id="settingsSave" class="add-btn">Save Settings</button></div>
   </div>
 </div>
 
@@ -232,6 +310,102 @@
     <label>PIN<input id="pinGateInput" type="password" inputmode="numeric" autocomplete="off"></label>
     <p id="pinGateResult" class="send-result"></p>
     <div class="modal-actions"><button id="pinGateGo" class="add-btn">Unlock</button></div>
+  </div>
+</div>
+
+<div id="proModal" class="modal hidden">
+  <div class="modal-card wide">
+    <h3>🧰 Pro Tools — 50 Features <small style="color:var(--muted)">v1.5.2</small></h3>
+    <label>Account<select id="proAccount"></select></label>
+    <p id="proAccountInfo" class="send-result"></p>
+    <div class="proxy-box"><b>🌐 Network &amp; Session</b>
+      <div class="proxy-test">
+      <button type="button" id="proIp" class="ghost">📍 IP Check</button>
+      <button type="button" id="proDns" class="ghost">🧭 DNS Leak Check</button>
+      <button type="button" id="proChain" class="ghost">⛓ Proxy Chain Test</button>
+      <button type="button" id="proSessionClone" class="ghost">👥 Session Clone (with login)</button></div>
+      <div class="proxy-test">
+      <button type="button" id="proCookieExport" class="ghost">🍪 Export Cookies</button>
+      <button type="button" id="proCookieImport" class="ghost">🍪 Import Cookies</button>
+      <button type="button" id="proWarmup" class="ghost">🔥 Warm-up Timer</button>
+      <button type="button" id="proScreenshot" class="ghost">📸 Screenshot + Watermark</button></div>
+      <div class="proxy-test">
+      <button type="button" id="proDownloadFolder" class="ghost">⬇ Download Folder</button>
+      <button type="button" id="proExtension" class="ghost">🧩 Load Extension (unpacked)</button>
+      <button type="button" id="proBookmarks" class="ghost">🔖 Open Bookmarks</button></div>
+      <p id="proNetResult" class="send-result"></p>
+    </div>
+    <div class="proxy-box"><b>🪟 Windows &amp; Performance</b>
+      <div class="proxy-test">
+      <button type="button" id="proBulkOpen" class="ghost">▶ Bulk Open All</button>
+      <button type="button" id="proBulkClose" class="ghost">⏹ Bulk Close All</button>
+      <button type="button" id="proTabRestore" class="ghost">♻ Tab Restore</button>
+      <button type="button" id="proMemory" class="ghost">🧠 Memory Saver Now</button></div>
+      <label>Session timeout lock (minutes, 0 = off, PIN required)<input id="proSessionTimeout" type="number" min="0" max="1440"></label>
+      <label>Idle auto-close account windows (minutes, 0 = off)<input id="proIdleClose" type="number" min="0" max="1440"></label>
+      <label>Warm-up minutes<input id="proWarmupMin" type="number" min="1" max="240"></label>
+      <label class="check"><input type="checkbox" id="proMemorySaver"> Memory saver (background throttling)</label>
+      <label>CPU limit % <small>(background throttling only — Electron has no hard CPU cap)</small><input id="proCpu" type="number" min="10" max="100"></label>
+      <label class="check"><input type="checkbox" id="proNetMonitor"> Network monitor + data usage per account</label>
+      <label>Screenshot watermark text<input id="proWatermark" placeholder="e.g. SB Porosh · MuseDix"></label>
+    </div>
+    <div class="proxy-box"><b>🔐 Password Vault + 2FA</b>
+      <label>Vault master password<input id="vaultPw" type="password" autocomplete="new-password" placeholder="6+ characters — encrypted on this PC"></label>
+      <div class="proxy-grid">
+        <label>Title<input id="vaultTitle" placeholder="e.g. Muse 1 login"></label>
+        <label>Username<input id="vaultUser" autocomplete="off"></label>
+        <label>Password<input id="vaultPass" type="password" autocomplete="new-password"></label>
+        <label>2FA secret (TOTP base32)<input id="vaultTotp" autocomplete="off" placeholder="JBSWY3DPEHPK3PXP"></label>
+      </div>
+      <div class="proxy-test"><button type="button" id="vaultAdd" class="ghost">➕ Add to Vault</button>
+      <button type="button" id="vaultListBtn" class="ghost">🔓 Unlock / List</button></div>
+      <div id="vaultList" class="schedule-list"></div>
+      <p id="vaultResult" class="send-result">Vault is AES-256 encrypted. 2FA codes are generated locally; OTP fill is manual (you click Fill).</p>
+    </div>
+    <div class="proxy-box"><b>👥 Team, Roles, Shared &amp; Audit (local)</b>
+      <div class="proxy-grid">
+        <label>Member name<input id="teamName"></label>
+        <label>Email<input id="teamEmail"></label>
+        <label>Role<select id="teamRole"><option value="admin">Admin</option><option value="editor" selected>Editor</option><option value="viewer">Viewer</option></select></label>
+      </div>
+      <div class="proxy-test"><button type="button" id="teamAdd" class="ghost">✉ Create Invite</button>
+      <button type="button" id="teamExport" class="ghost">⬇ Export Team File</button></div>
+      <div id="teamList" class="schedule-list"></div>
+      <p class="send-result">Local team records + invite codes — no MuseDix cloud server, roles apply on this PC. Shared accounts are set per account in Edit → Shared with.</p>
+      <div class="proxy-test"><button type="button" id="proActivityBtn" class="ghost">📜 Activity Log / Audit Trail</button>
+      <button type="button" id="proActivityClear" class="ghost">Clear Log</button></div>
+      <div id="activityList" class="schedule-list"></div>
+    </div>
+    <div class="proxy-box"><b>🤖 Automation, Macros &amp; Local API</b>
+      <label>Automation steps (one per line: open Name / wait 5 / send message / refresh Name / close Name)
+      <textarea id="autoText" rows="5" placeholder="open Muse 1&#10;wait 5&#10;send Hello from MuseDix&#10;refresh Muse 1"></textarea></label>
+      <div class="proxy-test"><button type="button" id="autoRun" class="ghost">▶ Run Automation</button>
+      <button type="button" id="macroRecord" class="ghost">⏺ Macro Record</button>
+      <button type="button" id="macroSave" class="ghost">💾 Save as Macro</button></div>
+      <div id="macroList" class="schedule-list"></div>
+      <p id="autoResult" class="send-result"></p>
+      <label class="check"><input type="checkbox" id="proApiEnabled"> Local API enabled (127.0.0.1 only, token required)</label>
+      <label>API port<input id="proApiPort" type="number" min="1024" max="65535"></label>
+      <p id="apiInfo" class="send-result"></p>
+    </div>
+    <div class="proxy-box"><b>☁ Backup Key File, Sync Merge &amp; White-Label</b>
+      <label>Sync password (for key file)<input id="keyFilePw" type="password" autocomplete="new-password"></label>
+      <div class="proxy-test"><button type="button" id="keyFileExport" class="ghost">🔑 Export Backup Key File</button></div>
+      <label>Recovery key (to import)<input id="keyFileKey" autocomplete="off"></label>
+      <div class="proxy-test"><button type="button" id="keyFileImport" class="ghost">🔓 Import Key File</button>
+      <button type="button" id="proMerge" class="ghost">🔀 Sync Conflict Merge Check</button></div>
+      <p id="keyFileResult" class="send-result"></p>
+      <div class="proxy-grid">
+        <label>Brand name<input id="wlBrand" placeholder="MuseDix"></label>
+        <label>Brand subtitle<input id="wlSub" placeholder="Multi-Account Browser"></label>
+        <label>Logo letter<input id="wlLogo" maxlength="2" placeholder="M"></label>
+      </div>
+      <label class="check"><input type="checkbox" id="wlHideFooter"> Hide footer note</label>
+    </div>
+    <div class="proxy-box"><b>📋 All 50</b>
+      <p class="send-result">1 Fingerprint profile · 2 User-Agent · 3 Timezone · 4 Language · 5 WebRTC block · 6 Canvas noise · 7 Resolution · 8 Cookie import/export · 9 Session clone · 10 Proxy chain · 11 IP check · 12 DNS leak · 13 Warm-up timer · 14 Activity log · 15 Team invite · 16 Roles · 17 Shared account · 18 Audit trail · 19 Local API · 20 Automation · 21 Macro record · 22 Bulk open/close · 23 Tab restore · 24 Bookmarks · 25 Extensions per profile · 26 Download folder · 27 Password vault · 28 2FA store · 29 OTP autofill (manual) · 30 Health score · 31 Risk warning · 32 Login location history · 33 Device name · 34 Browser version · 35 Font list · 36 Hardware · 37 Battery · 38 Geolocation · 39 Clipboard off · 40 Screenshot watermark · 41 Session timeout · 42 Idle close · 43 Memory saver · 44 CPU limit · 45 Network monitor · 46 Data usage · 47 Backup key file · 48 Sync conflict merge · 49 Mobile view · 50 White-label</p>
+    </div>
+    <div class="modal-actions"><button id="proClose" class="ghost">Close</button><button id="proSave" class="add-btn">Save Pro Settings</button></div>
   </div>
 </div>
 <div id="toast" class="toast hidden"></div>

@@ -219,3 +219,70 @@ body.light input[type=datetime-local]{color-scheme:light;background:rgba(23,32,5
 .list-head,.row{grid-template-columns:38px minmax(96px,1fr) 98px 108px 122px 48px 62px 30px 30px 30px 30px 30px 30px 30px}
 .sidebar{overflow-y:auto}
 .account-list{flex:none;max-height:150px;overflow-y:auto}
+
+/* v1.4.0: suggestion bar, dead proxy */
+.suggest-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:linear-gradient(90deg,rgba(251,113,133,.16),rgba(45,212,191,.14));border:1px solid rgba(245,197,66,.55);border-radius:14px;padding:13px 16px;margin-bottom:14px;font-size:14px}
+.suggest-bar .row-open{padding:9px 16px}
+.suggest-bar .ghost{padding:8px 14px}
+.row-proxy.dead{color:#fda4af;font-weight:700}
+.mini-btn{background:rgba(45,212,191,.16);border:1px solid rgba(45,212,191,.5);color:#7ef0dc;border-radius:8px;padding:3px 9px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer}
+body.light .mini-btn{color:#0f766e}
+body.light .row-proxy.dead{color:#e11d48}
+.suggest-bar .row-open{background:linear-gradient(135deg,var(--gold),var(--teal));color:#14100a}
+.list-head,.row{grid-template-columns:40px minmax(100px,1fr) 108px 122px 150px 56px 72px 34px 34px 34px 34px 34px 34px}
+.sidebar{gap:11px;padding:20px 18px}
+.sidebar .ghost{padding:8px}
+@media(max-width:1150px){.row-proxy{display:none}.row{grid-template-columns:40px minmax(100px,1fr) 108px 126px 58px 72px 34px 34px 34px 34px 34px 34px}}
+.list-head,.row{grid-template-columns:40px minmax(82px,1fr) 100px 118px 138px 50px 66px 32px 32px 32px 32px 32px 32px;gap:7px}
+.row-icon{width:32px;height:32px}
+.list-head,.row{grid-template-columns:40px minmax(76px,1fr) 96px 108px 124px 48px 64px 32px 32px 32px 32px 32px 32px;gap:6px}
+.row-proxy .mini-btn{padding:2px 6px;font-size:10.5px}
+.list-head,.row{grid-template-columns:38px minmax(70px,1fr) 92px 102px 116px 46px 62px 30px 30px 30px 30px 30px 30px 30px;gap:5px}
+.row-icon{width:30px;height:30px;font-size:13px}
+.row .avatar{width:38px;height:38px}
+
+/* v1.5.0 Pro Tools */
+#proModal .modal-card{max-width:860px;width:min(860px,94vw)}
+#proBtn{background:linear-gradient(135deg,rgba(245,197,66,.22),rgba(45,212,191,.18));border:1px solid rgba(245,197,66,.55);color:var(--text);font-weight:700}
+
+/* v1.5.1: sidebar menu collapse — fold buttons away, compact clean */
+.brand-text{flex:1;min-width:0}
+.menu-toggle{flex:none;width:40px;height:40px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--muted);font:inherit;font-size:18px;cursor:pointer;transition:.15s}
+.menu-toggle:hover{color:var(--text);border-color:rgba(245,197,66,.6);box-shadow:0 6px 18px rgba(245,197,66,.18)}
+.menu-show-bar{border:1px solid rgba(245,197,66,.5);background:linear-gradient(135deg,rgba(245,197,66,.18),rgba(45,212,191,.14));color:var(--text);border-radius:12px;padding:10px;font:inherit;font-weight:700;cursor:pointer}
+.menu-show-bar:hover{border-color:var(--gold)}
+.menu-section{display:flex;flex-direction:column;gap:8px}
+.menu-head{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;padding:2px 4px;color:var(--muted);font:inherit;font-size:11.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;cursor:pointer}
+.menu-head:hover{color:var(--text)}
+.menu-chevron{font-size:13px;transition:transform .18s}
+.menu-section.folded .menu-chevron{transform:rotate(-90deg)}
+.menu-section.folded .menu-body{display:none}
+.menu-body{display:flex;flex-direction:column;gap:8px}
+.sidebar.menu-hidden{gap:12px}
+.sidebar.menu-hidden .menu-section{display:none}
+.sidebar.menu-hidden .account-list{flex:1;max-height:none}
+body.light .menu-toggle:hover{border-color:rgba(180,83,9,.55)}
+
+/* v1.5.2: Settings full-screen page (wide grid, not a long narrow panel) */
+.modal.settings-full{place-items:stretch;background:rgba(3,6,12,.88)}
+.settings-card{width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;border-radius:0;border:0;padding:0;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(160deg,#141c30,#0a101f 55%,#0b1716)}
+.settings-head{flex:none;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;padding:20px 32px;border-bottom:1px solid rgba(245,197,66,.35);background:linear-gradient(90deg,rgba(245,197,66,.13),rgba(45,212,191,.10));backdrop-filter:blur(18px)}
+.settings-title h3{font-size:29px;margin:0;background:linear-gradient(90deg,var(--gold),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
+.settings-title p{color:var(--muted);font-size:13.5px;margin-top:4px}
+.settings-head-actions{display:flex;gap:10px;align-items:center}
+.settings-ver{border:1px solid rgba(45,212,191,.5);color:#7ef0dc;background:rgba(45,212,191,.12);border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:800}
+.settings-x{width:44px;height:44px;padding:0;font-size:17px;border-radius:13px}
+.settings-scroll{flex:1;overflow-y:auto;padding:24px 32px 28px}
+.settings-grid{max-width:1520px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(350px,1fr));gap:18px;align-items:start}
+.settings-box{margin:0;padding:20px;border-radius:18px;background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.03));box-shadow:0 14px 38px rgba(0,0,0,.28)}
+.settings-box>b{display:block;font-size:16px;margin-bottom:14px}
+.settings-box label:last-child{margin-bottom:0}
+.settings-wide{grid-column:span 2}
+.settings-card .proxy-test{flex-wrap:wrap}
+.settings-actions{flex:none;padding:16px 32px;border-top:1px solid rgba(245,197,66,.35);background:rgba(8,12,22,.86);backdrop-filter:blur(18px)}
+.settings-actions .add-btn,.settings-actions .ghost{padding:12px 26px}
+body.light .settings-card{background:linear-gradient(160deg,#ffffff,#e8eefc 60%,#e6f4f1)}
+body.light .settings-actions{background:rgba(255,255,255,.9)}
+body.light .settings-ver{color:#0f766e}
+@media(max-width:900px){.settings-wide{grid-column:span 1}}
+@media(max-width:760px){.settings-head{padding:16px}.settings-scroll{padding:16px}.settings-grid{grid-template-columns:1fr}.settings-actions{padding:14px 16px}.settings-title h3{font-size:24px}}
