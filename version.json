@@ -1,5 +1,5 @@
 {
-  "version": "1.2.0",
+  "version": "1.3.0",
   "url": "https://github.com/showrobborman-design/musedix/releases/latest",
-  "notes": "MuseDix v1.2.0 - search/sort, pin, notes, token history, refresh timer, shortcuts, window memory, bulk proxy import, health check, update checker"
+  "notes": "MuseDix v1.3.0 - clone, bulk add, tags, total tokens, proxy country/speed, templates, scheduled messages, PIN lock, tray, tile view, CSV, accent/font, crash recovery, Google Drive encrypted sync"
 }
