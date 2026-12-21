@@ -1,0 +1,55 @@
+{
+  "author": "SB Porosh",
+  "build": {
+    "appId": "com.sbporosh.musedix",
+    "files": [
+      "main.js",
+      "preload.js",
+      "lib/**",
+      "renderer/**",
+      "package.json"
+    ],
+    "portable": {
+      "artifactName": "MuseDix-${version}.exe"
+    },
+    "productName": "MuseDix",
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "MuseDix-Setup-${version}.exe"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "showrobborman-design",
+        "repo": "musedix"
+      }
+    ]
+  },
+  "description": "MuseDix \u2014 multiple Muse accounts, each in a separate isolated browser profile",
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "license": "UNLICENSED",
+  "main": "main.js",
+  "name": "musedix",
+  "private": true,
+  "scripts": {
+    "dist": "electron-builder --win portable",
+    "dist:installer": "electron-builder --win nsis",
+    "start": "electron .",
+    "test": "node tests/run-tests.js"
+  },
+  "version": "1.2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/showrobborman-design/musedix.git"
+  }
+}

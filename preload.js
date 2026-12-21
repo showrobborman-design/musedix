@@ -1,0 +1,30 @@
+'use strict';
+const { contextBridge, ipcRenderer } = require('electron');
+contextBridge.exposeInMainWorld('musedix', {
+  list: () => ipcRenderer.invoke('accounts:list'),
+  add: (input) => ipcRenderer.invoke('accounts:add', input),
+  update: (id, patch) => ipcRenderer.invoke('accounts:update', id, patch),
+  remove: (id, wipeData) => ipcRenderer.invoke('accounts:delete', id, wipeData),
+  open: (id) => ipcRenderer.invoke('accounts:open', id),
+  close: (id) => ipcRenderer.invoke('accounts:close', id),
+  refreshQuota: (id) => ipcRenderer.invoke('accounts:refreshQuota', id),
+  refreshAllQuota: () => ipcRenderer.invoke('accounts:refreshAllQuota'),
+  checkQuota: (id) => ipcRenderer.invoke('accounts:checkQuota', id),
+  testProxy: (proxy) => ipcRenderer.invoke('accounts:testProxy', proxy),
+  sendToAll: (input) => ipcRenderer.invoke('accounts:sendToAll', input),
+  importProxies: (input) => ipcRenderer.invoke('accounts:importProxies', input),
+  health: (id, openFirst) => ipcRenderer.invoke('accounts:health', id, openFirst),
+  checkUpdate: () => ipcRenderer.invoke('app:checkUpdate'),
+  openExternal: (url) => ipcRenderer.invoke('app:openExternal', url),
+  getSettings: () => ipcRenderer.invoke('settings:get'),
+  setSettings: (patch) => ipcRenderer.invoke('settings:set', patch),
+  licenseStatus: () => ipcRenderer.invoke('license:status'),
+  activateLicense: (key) => ipcRenderer.invoke('license:activate', key),
+  generateLicense: () => ipcRenderer.invoke('license:generate'),
+  exportBackup: (includePasswords) => ipcRenderer.invoke('backup:export', includePasswords),
+  importBackup: (mode) => ipcRenderer.invoke('backup:import', mode),
+  info: () => ipcRenderer.invoke('app:info'),
+  openDataDir: () => ipcRenderer.invoke('app:openDataDir'),
+  onChanged: (cb) => ipcRenderer.on('accounts:changed', (_e, list) => cb(list)),
+  onTokenLow: (cb) => ipcRenderer.on('app:tokenLow', (_e, info) => cb(info))
+});
