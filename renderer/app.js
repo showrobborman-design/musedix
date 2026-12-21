@@ -1,11 +1,23 @@
 'use strict';
 const COLORS = ['#f5c542','#2dd4bf','#a78bfa','#fb7185','#38bdf8','#4ade80','#f97316','#e879f9'];
 let accounts = [], editingId = null, deletingId = null, selectedColor = COLORS[0];
-let settings = { theme:'dark', lowTokenThreshold:20, tokenAlerts:true, autoOpenOnStart:true, refreshSeconds:20, sortMode:'group', updateUrl:'' };
+let settings = { theme:'dark', lowTokenThreshold:20, tokenAlerts:true, autoOpenOnStart:true, refreshSeconds:20, sortMode:'group', updateUrl:'', accent:'gold', fontSize:14, templates:[] };
 let visibleList = [];
 let activeGroup = '';
 const groupOf = a => (a.group||'Ungrouped');
-function applyTheme(){ document.body.classList.toggle('light', settings.theme==='light'); $('themeBtn').textContent = settings.theme==='light' ? '🌙 Dark' : '☀ Light'; }
+const ACCENTS={gold:['#f5c542','#2dd4bf'],teal:['#2dd4bf','#38bdf8'],purple:['#a78bfa','#e879f9'],pink:['#fb7185','#f97316'],blue:['#38bdf8','#818cf8'],green:['#4ade80','#2dd4bf']};
+function applyTheme(){ document.body.classList.toggle('light', settings.theme==='light'); $('themeBtn').textContent = settings.theme==='light' ? '🌙 Dark' : '☀ Light';
+  const ac=ACCENTS[settings.accent]||ACCENTS.gold;
+  document.documentElement.style.setProperty('--gold',ac[0]); document.documentElement.style.setProperty('--teal',ac[1]);
+  document.documentElement.style.setProperty('--fs',(settings.fontSize||14)+'px'); }
+function relTime(iso){ if(!iso) return 'Never opened'; const d=Date.now()-new Date(iso).getTime();
+  if(d<60000) return 'Just now'; const m=Math.floor(d/60000); if(m<60) return m+'m ago';
+  const h=Math.floor(m/60); if(h<24) return h+'h ago'; const dd=Math.floor(h/24); return dd<30?dd+'d ago':Math.floor(dd/30)+'mo ago'; }
+function flag(code){ const c=String(code||'').toUpperCase(); if(!/^[A-Z]{2}$/.test(c)) return '🌐';
+  return String.fromCodePoint(...[...c].map(ch=>0x1F1E6+ch.charCodeAt(0)-65)); }
+function totalTokenLabel(){ let pct=0,pc=0,unknown=0;
+  for(const a of accounts){ const q=a.quota; if(q&&q.found&&q.percentRemaining!=null){pct+=q.percentRemaining;pc++;} else if(!q||!q.found) unknown++; }
+  return '⚡ Total tokens: '+(pc?Math.round(pct)+'% ('+pc+' acct)':'Check in Muse')+(unknown?' · '+unknown+' unknown':''); }
 const $ = id => document.getElementById(id);
 const bn = n => Number(n).toLocaleString('en-US');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -91,16 +103,17 @@ function render(){
   document.querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>{activeGroup=b.dataset.group;render();});
   $('groupOptions').innerHTML = groups.map(g=>`<option value="${esc(g)}">`).join('');
   const list = sortClient(accounts.filter(a => (!activeGroup || groupOf(a)===activeGroup) &&
-    (!q || (a.name+' '+(a.note||'')+' '+groupOf(a)+' '+((a.proxy&&a.proxy.host)||'')).toLowerCase().includes(q))));
+    (!q || (a.name+' '+(a.note||'')+' '+(a.tag||'')+' '+groupOf(a)+' '+((a.proxy&&a.proxy.host)||'')).toLowerCase().includes(q))));
   visibleList = list;
   if($('sortMode').value!==(settings.sortMode||'group')) $('sortMode').value=settings.sortMode||'group';
   $('totalCount').textContent = bn(accounts.length);
   $('openCount').textContent = bn(accounts.filter(a=>a.isOpen).length);
   $('loggedInCount').textContent = bn(accounts.filter(a=>loginInfo(a).state==='in').length);
+  $('totalToken').textContent = totalTokenLabel();
   $('accountList').innerHTML = list.map(a => `
     <button class="side-item" data-open="${a.id}">
       <span class="avatar" style="background:${a.color}">${esc(a.name.trim()[0]||'M')}</span>
-      <span><b>${a.pinned?'📌 ':''}${esc(a.name)}</b><small>${esc(groupOf(a))}${a.autoOpen?' · ⏰ Auto':''} · ${loginInfo(a).label} · ${a.isOpen?'Open':'Closed'} · ${esc(quotaShort(a))} · ${a.proxy?esc(a.proxy.host+':'+a.proxy.port):'Direct'}</small></span>
+      <span><b>${a.pinned?'📌 ':''}${esc(a.name)}${a.tag?' <span class="tag-chip" style="border-color:'+a.color+'">'+esc(a.tag)+'</span>':''}</b><small>${esc(groupOf(a))} · ${relTime(a.lastOpenedAt)}${a.autoOpen?' · ⏰ Auto':''} · ${loginInfo(a).label} · ${a.isOpen?'Open':'Closed'} · ${esc(quotaShort(a))} · ${a.proxy?esc(a.proxy.host+':'+a.proxy.port):'Direct'}</small></span>
       <span class="dot ${loginInfo(a).dot}" title="${loginInfo(a).label}"></span>
     </button>`).join('') || '<p style="color:var(--muted);font-size:13px;padding:8px">Nothing found</p>';
   $('empty').classList.toggle('hidden', accounts.length>0);
@@ -109,12 +122,12 @@ function render(){
     const headKey = a.pinned ? '📌 Pinned' : ((settings.sortMode||'group')==='group' ? '📁 '+groupOf(a) : '');
     const head = headKey && headKey!==lastGroup ? `<div class="group-head">${esc(headKey)} <small>${a.pinned?list.filter(x=>x.pinned).length:list.filter(x=>!x.pinned&&groupOf(x)===groupOf(a)).length}</small></div>` : '';
     lastGroup = headKey; return head + (() => { const q=a.quota; const pct=q&&q.found&&q.percentRemaining!=null?Math.max(0,Math.min(100,q.percentRemaining)):null; return `
-    <article class="row" style="--c:${a.color}">
+    <article class="row ${pct!=null&&pct<=(settings.lowTokenThreshold||20)?'low-token':''}" style="--c:${a.color}">
       <span class="avatar" style="background:${a.color}">${esc(a.name.trim()[0]||'M')}</span>
-      <div class="row-name"><b title="${esc(a.name)}">${a.pinned?'📌 ':''}${esc(a.name)}${idx<9?' <span class="key-tag">Ctrl+'+(idx+1)+'</span>':''}</b><small title="${esc(a.note||'')}">${esc(groupOf(a))} · ${esc(a.note||a.url.replace(/^https?:\/\//,''))}</small></div>
+      <div class="row-name"><b title="${esc(a.name)}">${a.pinned?'📌 ':''}${esc(a.name)}</b><small title="${esc(a.note||'')}">${esc(groupOf(a))}${a.tag?' · 🏷 '+esc(a.tag):''} · ${relTime(a.lastOpenedAt)} · ${esc(a.note||a.url.replace(/^https?:\/\//,''))}</small></div>
       <span class="row-login ${li.state}"><span class="login-dot ${li.dot}"></span>${li.label}</span>
       <span class="row-tokens ${pct!=null&&pct<=20?'low':''}" title="${q&&q.found?esc(q.detail||''):''}">⚡ ${q&&q.found?esc(q.label):'Check in Muse'}${pct!=null?`<i class="mini-bar"><em style="width:${pct}%"></em></i>`:''}</span>
-      <span class="row-proxy" title="${a.proxy?esc(a.proxy.type+'://'+a.proxy.host+':'+a.proxy.port):'Direct connection'}">🌐 ${a.proxy?esc(a.proxy.host+':'+a.proxy.port):'Direct'}</span>
+      <span class="row-proxy" title="${a.proxy?esc(a.proxy.type+'://'+a.proxy.host+':'+a.proxy.port+(a.proxyCountry?' · '+(a.proxyCountry.name||a.proxyCountry.code):'')+(a.proxySpeedMs!=null?' · '+a.proxySpeedMs+'ms':'')):'Direct connection'}">${a.proxy?flag(a.proxyCountry&&a.proxyCountry.code)+' '+esc(a.proxy.host+':'+a.proxy.port)+(a.proxySpeedMs!=null?' · '+(a.proxySpeedMs<1000?a.proxySpeedMs+'ms':(Math.round(a.proxySpeedMs/100)/10)+'s'):''):'🌐 Direct'}</span>
       <span class="row-window">${a.isOpen?'● Open':'Closed'}</span>
       <button class="row-open" data-open="${a.id}">${a.isOpen?'Go →':'Open →'}</button>
       <button class="row-icon ${a.pinned?'pinned':''}" data-pin="${a.id}" title="${a.pinned?'Unpin':'Pin to top'}">📌</button>
@@ -122,6 +135,7 @@ function render(){
       <button class="row-icon" data-health="${a.id}" title="Health Check">🩺</button>
       <button class="row-icon" data-quota="${a.id}" title="Refresh Status">↻</button>
       <button class="row-icon" data-edit="${a.id}" title="Edit">✎</button>
+      <button class="row-icon" data-clone="${a.id}" title="Clone Account">⧉</button>
       <button class="row-icon del" data-del="${a.id}" title="Delete">🗑</button>
     </article>`; })(); }).join('');
   document.querySelectorAll('[data-open]').forEach(b=>b.onclick=async()=>{ const r=await window.musedix.open(b.dataset.open); if(r&&r.ok===false) toast(r.error||'Could not open'); });
@@ -151,10 +165,15 @@ function render(){
   document.querySelectorAll('[data-history]').forEach(b=>b.onclick=()=>{
     const a=accounts.find(x=>x.id===b.dataset.history);
     $('historyTitle').textContent='📈 Token History — '+a.name;
-    $('historyBody').innerHTML=historySvg(a);
+    $('historyBody').innerHTML=historySvg(a)+'<b class="health-sub">🕘 Open history ('+((a.openHistory||[]).length)+')</b>'+
+      ((a.openHistory||[]).slice(-10).reverse().map(t=>'<div class="health-row"><span>'+esc(when(t))+'</span><small>'+relTime(t)+'</small></div>').join('')||'<p class="send-result">Not opened yet.</p>');
     $('historyModal').classList.remove('hidden');
   });
   document.querySelectorAll('[data-health]').forEach(b=>b.onclick=()=>runHealth([b.dataset.health]));
+  document.querySelectorAll('[data-clone]').forEach(b=>b.onclick=async()=>{
+    const r=await window.musedix.clone(b.dataset.clone).catch(e=>({ok:false,error:e.message}));
+    if(r&&r.ok){ accounts=await window.musedix.list(); render(); toast('⧉ Cloned as '+r.account.name+' (fresh profile — login again)'); }
+    else toast('❌ '+((r&&r.error)||'Clone failed')); });
 }
 function renderColors(){
   $('colors').innerHTML = COLORS.map(c=>`<button type="button" class="swatch ${c===selectedColor?'sel':''}" data-color="${c}" style="background:${c}" aria-label="Color"></button>`).join('');
@@ -165,6 +184,7 @@ function openModal(acc){
   $('modalTitle').textContent = acc ? 'Edit Account' : 'New Account';
   $('fName').value = acc ? acc.name : '';
   $('fNote').value = acc ? (acc.note||'') : '';
+  $('fTag').value = acc ? (acc.tag||'') : '';
   $('fGroup').value = acc ? groupOf(acc) : (activeGroup||'');
   $('fAutoOpen').checked = acc ? !!acc.autoOpen : false;
   $('fPinned').checked = acc ? !!acc.pinned : false;
@@ -185,7 +205,7 @@ function openModal(acc){
 $('addBtn').onclick = () => openModal(null);
 $('cancelBtn').onclick = () => $('modal').classList.add('hidden');
 $('saveBtn').onclick = async () => {
-  const input = { name:$('fName').value, note:$('fNote').value, url:$('fUrl').value, color:selectedColor, group:$('fGroup').value, autoOpen:$('fAutoOpen').checked, pinned:$('fPinned').checked,
+  const input = { name:$('fName').value, note:$('fNote').value, tag:$('fTag').value, url:$('fUrl').value, color:selectedColor, group:$('fGroup').value, autoOpen:$('fAutoOpen').checked, pinned:$('fPinned').checked,
     proxy:{ type:$('fProxyType').value, host:$('fProxyHost').value, port:$('fProxyPort').value, username:$('fProxyUser').value, password:$('fProxyPass').value } };
   if(!input.name.trim()){ toast('Please enter an account name first'); $('fName').focus(); return; }
   try{
@@ -215,7 +235,7 @@ $('refreshAllBtn').onclick = async () => {
   $('refreshAllBtn').textContent = '↻ Refresh All Status';
   toast('Login + token check done for open accounts');
 };
-document.addEventListener('keydown', e => { if(e.key==='Escape'){ $('modal').classList.add('hidden'); $('confirmModal').classList.add('hidden'); $('sendModal').classList.add('hidden'); $('settingsModal').classList.add('hidden'); $('historyModal').classList.add('hidden'); $('proxyImportModal').classList.add('hidden'); $('healthModal').classList.add('hidden'); }});
+document.addEventListener('keydown', e => { if(e.key==='Escape'){ $('modal').classList.add('hidden'); $('confirmModal').classList.add('hidden'); $('sendModal').classList.add('hidden'); $('settingsModal').classList.add('hidden'); $('historyModal').classList.add('hidden'); $('proxyImportModal').classList.add('hidden'); $('healthModal').classList.add('hidden'); $('bulkModal').classList.add('hidden'); }});
 window.musedix.onChanged(list => { accounts = list; render(); });
 
 $('themeBtn').onclick = async () => {
@@ -368,3 +388,187 @@ window.musedix.onTokenLow(info => toast('⚠️ Tokens low — ' + info.name + '
   if(info) $('ver').textContent = '· MuseDix v'+info.version;
   render();
 })();
+
+// ---- v1.3.0 ----
+$('bulkBtn').onclick=()=>{ $('bulkModal').classList.remove('hidden'); setTimeout(()=>$('bulkText').focus(),50); };
+$('bulkCancel').onclick=()=>$('bulkModal').classList.add('hidden');
+$('bulkGo').onclick=async()=>{
+  if(!$('bulkText').value.trim()){ toast('Paste at least one account line first'); return; }
+  $('bulkGo').textContent='Adding…';
+  const r=await window.musedix.bulkAdd({text:$('bulkText').value}).catch(e=>({ok:false,error:e.message}));
+  $('bulkGo').textContent='Add All';
+  if(r&&r.ok){ accounts=await window.musedix.list(); render();
+    $('bulkResult').innerHTML='✅ Added '+r.added+' account(s).'+(r.errors&&r.errors.length?'<br>⚠️ '+r.errors.map(esc).join('<br>'):'');
+    toast('＋＋ Added '+r.added+' account(s)'); }
+  else $('bulkResult').innerHTML='❌ '+esc((r&&r.error)||'Bulk add failed');
+};
+$('tileBtn').onclick=async()=>{
+  const r=await window.musedix.tile().catch(e=>({ok:false,error:e.message}));
+  toast(r&&r.ok?'▦ Tiled '+r.tiled+' window(s)':'❌ '+((r&&r.error)||'Tile failed'));
+};
+$('csvBtn').onclick=async()=>{
+  const r=await window.musedix.exportCsv().catch(e=>({ok:false,error:e.message}));
+  toast(r&&r.ok?'⬇ CSV saved ('+r.count+' accounts)':'CSV export canceled');
+};
+function renderTemplates(){
+  const list=settings.templates||[];
+  $('templateSelect').innerHTML='<option value="">— No template —</option>'+
+    list.map((t,i)=>'<option value="'+i+'">'+esc(t.name)+'</option>').join('');
+}
+$('templateSelect').onchange=()=>{
+  const t=(settings.templates||[])[Number($('templateSelect').value)];
+  if(t) $('sendText').value=t.text;
+};
+$('templateSave').onclick=async()=>{
+  const text=$('sendText').value.trim();
+  if(!text){ toast('Type a message first, then save it as a template'); return; }
+  const name=prompt('Template name:', text.slice(0,30));
+  if(!name) return;
+  settings=await window.musedix.setSettings({ templates:(settings.templates||[]).concat({name,text}) });
+  renderTemplates(); toast('✅ Template saved: '+name);
+};
+$('templateDelete').onclick=async()=>{
+  const i=Number($('templateSelect').value);
+  if($('templateSelect').value===''||!(settings.templates||[])[i]){ toast('Select a template first'); return; }
+  settings=await window.musedix.setSettings({ templates:settings.templates.filter((_,x)=>x!==i) });
+  renderTemplates(); toast('🗑 Template deleted');
+};
+async function renderSchedules(){
+  const list=await window.musedix.schedules().catch(()=>[]);
+  $('scheduleList').innerHTML=list.length?('<b class="health-sub">⏰ Scheduled messages</b>'+
+    list.slice().reverse().map(s=>'<div class="health-row"><span>'+esc(when(s.at))+' — '+esc(s.message.slice(0,40))+'</span><small>'+
+      (s.done?('✅ '+esc(s.result||'Done')):'Pending')+' <button class="row-icon" data-sched-del="'+s.id+'" title="Delete schedule">🗑</button></small></div>').join('')):'';
+  document.querySelectorAll('[data-sched-del]').forEach(b=>b.onclick=async()=>{
+    await window.musedix.deleteSchedule(b.dataset.schedDel); renderSchedules(); toast('🗑 Schedule deleted'); });
+}
+$('scheduleGo').onclick=async()=>{
+  const message=$('sendText').value.trim(), at=$('scheduleAt').value;
+  if(!message){ toast('Type a message first'); return; }
+  if(!at){ toast('Pick a date and time for the schedule'); return; }
+  const r=await window.musedix.addSchedule({ message, at:new Date(at).toISOString(),
+    group:$('sendGroup').value||'', pressEnter:$('sendPressEnter').checked }).catch(e=>({ok:false,error:e.message}));
+  if(r&&r.ok){ toast('⏰ Scheduled for '+when(new Date(at).toISOString())); renderSchedules(); }
+  else toast('❌ '+((r&&r.error)||'Schedule failed'));
+};
+const _sendAllOpen=$('sendAllBtn').onclick;
+$('sendAllBtn').onclick=()=>{ _sendAllOpen(); renderTemplates(); renderSchedules(); };
+// PIN lock
+async function refreshPinGate(){
+  const st=await window.musedix.pinStatus().catch(()=>({hasPin:false,unlocked:true}));
+  $('pinGate').classList.toggle('hidden', !(st.hasPin&&!st.unlocked));
+  $('pinState').textContent=st.hasPin?'🔒 PIN is set — MuseDix asks for it on start.':'No PIN set yet.';
+  if(st.hasPin&&!st.unlocked) setTimeout(()=>$('pinGateInput').focus(),50);
+  return st;
+}
+$('pinGateGo').onclick=async()=>{
+  const r=await window.musedix.unlockPin($('pinGateInput').value).catch(()=>null);
+  if(r&&r.ok){ $('pinGateInput').value=''; $('pinGateResult').textContent=''; refreshPinGate(); toast('🔓 Unlocked'); }
+  else $('pinGateResult').textContent='❌ Wrong PIN';
+};
+$('pinGateInput').addEventListener('keydown',e=>{ if(e.key==='Enter') $('pinGateGo').click(); });
+$('lockBtn').onclick=async()=>{
+  const st=await window.musedix.pinStatus().catch(()=>({hasPin:false}));
+  if(!st.hasPin){ toast('Set a PIN first in Settings → PIN Lock'); $('settingsBtn').click(); return; }
+  await window.musedix.lockPin(); refreshPinGate();
+};
+$('pinSet').onclick=async()=>{
+  const r=await window.musedix.setPin({current:$('pinCurrent').value,pin:$('pinNew').value}).catch(e=>({ok:false,error:e.message}));
+  toast(r&&r.ok?'🔒 PIN set':'❌ '+((r&&r.error)||'Could not set PIN'));
+  if(r&&r.ok){ $('pinCurrent').value=''; $('pinNew').value=''; }
+  refreshPinGate();
+};
+$('pinRemove').onclick=async()=>{
+  const r=await window.musedix.removePin($('pinCurrent').value).catch(e=>({ok:false,error:e.message}));
+  toast(r&&r.ok?'🔓 PIN removed':'❌ '+((r&&r.error)||'Could not remove PIN'));
+  refreshPinGate();
+};
+// Drive sync UI
+async function refreshSyncState(){
+  const st=await window.musedix.syncStatus().catch(()=>null);
+  if(!st) return;
+  if(st.driveClientId && !$('driveClientId').value) $('driveClientId').value=st.driveClientId;
+  $('syncState').innerHTML=
+    (st.driveConnected?'✅ Google Drive connected':'○ Google Drive not connected')+
+    '<br>Folder: '+esc(st.driveFolder||'Not chosen')+
+    '<br>Auto backup: '+(st.autoBackup?('On, every '+st.autoBackupHours+'h'):'Off')+
+    (st.hasSyncPassword?' · password saved for auto backup':'')+
+    '<br>Last sync: '+(st.lastSyncAt?esc(when(st.lastSyncAt))+' · '+esc(st.lastSyncWhere||''):'Never');
+}
+const syncPw=()=>$('syncPassword').value;
+function syncToast(r,okMsg){
+  toast(r&&r.ok?okMsg:'❌ '+((r&&r.error)||'Sync failed'));
+  refreshSyncState();
+  if(r&&r.ok&&r.restored!=null){ window.musedix.list().then(l=>{accounts=l;render();}); }
+}
+$('syncSavePw').onclick=async()=>{
+  const r=await window.musedix.syncSetPassword(syncPw()).catch(e=>({ok:false,error:e.message}));
+  syncToast(r,'🔑 Sync password saved on this PC for auto backup');
+};
+$('driveConnect').onclick=async()=>{
+  $('driveConnect').textContent='Connecting… (browser opened)';
+  const r=await window.musedix.driveConnect({clientId:$('driveClientId').value.trim(),clientSecret:$('driveClientSecret').value.trim()})
+    .catch(e=>({ok:false,error:e.message}));
+  $('driveConnect').textContent='Connect Google Drive';
+  syncToast(r,'✅ Google Drive connected');
+};
+$('driveDisconnect').onclick=async()=>{ await window.musedix.driveDisconnect(); syncToast({ok:true},'Google Drive disconnected'); };
+$('driveSyncNow').onclick=async()=>{
+  $('driveSyncNow').textContent='☁ Syncing…';
+  const r=await window.musedix.driveSyncNow({password:syncPw()}).catch(e=>({ok:false,error:e.message}));
+  $('driveSyncNow').textContent='☁ Sync Now to Drive';
+  syncToast(r,'☁ Synced '+(r&&r.count)+' account(s) to Google Drive');
+};
+$('driveRestore').onclick=async()=>{
+  if($('syncRestoreMode').value==='replace'&&!confirm('Replace ALL current accounts with the Drive backup?')) return;
+  const r=await window.musedix.driveRestore({password:syncPw(),mode:$('syncRestoreMode').value}).catch(e=>({ok:false,error:e.message}));
+  syncToast(r,'☁ Restored '+(r&&r.restored)+' account(s), '+(r&&r.cookieCount)+' login cookies');
+};
+$('syncChooseFolder').onclick=async()=>{
+  const r=await window.musedix.syncChooseFolder().catch(e=>({ok:false,error:e.message}));
+  if(r&&r.ok) toast('📁 Drive folder: '+r.driveFolder);
+  refreshSyncState();
+};
+$('syncFolderNow').onclick=async()=>{
+  const r=await window.musedix.syncFolderNow({password:syncPw()}).catch(e=>({ok:false,error:e.message}));
+  syncToast(r,'☁ Synced '+(r&&r.count)+' account(s) to Drive folder');
+};
+$('syncFolderRestore').onclick=async()=>{
+  if($('syncRestoreMode').value==='replace'&&!confirm('Replace ALL current accounts with the folder backup?')) return;
+  const r=await window.musedix.syncFolderRestore({password:syncPw(),mode:$('syncRestoreMode').value}).catch(e=>({ok:false,error:e.message}));
+  syncToast(r,'☁ Restored '+(r&&r.restored)+' account(s), '+(r&&r.cookieCount)+' login cookies');
+};
+$('syncExportFile').onclick=async()=>{
+  const r=await window.musedix.syncExportFile({password:syncPw()}).catch(e=>({ok:false,error:e.message}));
+  syncToast(r,'💾 Encrypted sync file saved ('+(r&&r.count)+' accounts)');
+};
+$('syncImportFile').onclick=async()=>{
+  if($('syncRestoreMode').value==='replace'&&!confirm('Replace ALL current accounts with this sync file?')) return;
+  const r=await window.musedix.syncImportFile({password:syncPw(),mode:$('syncRestoreMode').value}).catch(e=>({ok:false,error:e.message}));
+  syncToast(r,'💾 Restored '+(r&&r.restored)+' account(s), '+(r&&r.cookieCount)+' login cookies');
+};
+// Settings fields v1.3
+const _settingsOpen=$('settingsBtn').onclick;
+$('settingsBtn').onclick=async()=>{ await _settingsOpen();
+  $('setAccent').value=settings.accent||'gold';
+  $('setFontSize').value=settings.fontSize||14;
+  $('fontSizeVal').textContent='('+(settings.fontSize||14)+'px)';
+  $('setTray').checked=!!settings.minimizeToTray;
+  $('setStartWin').checked=!!settings.startWithWindows;
+  $('setCrash').checked=settings.crashRecovery!==false;
+  $('setAutoBackup').checked=!!settings.autoBackup;
+  $('setAutoBackupHours').value=String(settings.autoBackupHours||6);
+  refreshPinGate(); refreshSyncState();
+};
+$('setFontSize').oninput=()=>{ $('fontSizeVal').textContent='('+$('setFontSize').value+'px)';
+  document.documentElement.style.setProperty('--fs',$('setFontSize').value+'px'); };
+const _settingsSave=$('settingsSave').onclick;
+$('settingsSave').onclick=async()=>{ await _settingsSave();
+  settings=await window.musedix.setSettings({ accent:$('setAccent').value, fontSize:Number($('setFontSize').value),
+    minimizeToTray:$('setTray').checked, startWithWindows:$('setStartWin').checked,
+    crashRecovery:$('setCrash').checked, autoBackup:$('setAutoBackup').checked,
+    autoBackupHours:Number($('setAutoBackupHours').value) });
+  applyTheme(); render(); refreshSyncState();
+};
+window.musedix.onRecovered(info=>toast('♻ Crash recovery: reopened '+(info&&info.count)+' account window(s)'));
+window.musedix.onScheduleDone(info=>toast('⏰ Scheduled message: '+((info&&info.result)||'done')));
+refreshPinGate();

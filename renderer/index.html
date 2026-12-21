@@ -13,6 +13,9 @@
   <button id="addBtn" class="add-btn">＋ Add New Account</button>
   <button id="sendAllBtn" class="ghost send-all">✉ Send to All…</button>
   <button id="proxyImportBtn" class="ghost">🌐 Import Proxy List…</button>
+  <div class="side-grid"><button id="bulkBtn" class="ghost">＋＋ Bulk Add…</button><button id="tileBtn" class="ghost">▦ Tile Windows</button>
+  <button id="csvBtn" class="ghost">⬇ Export CSV</button><button id="lockBtn" class="ghost">🔒 Lock</button></div>
+  <div class="total-token" id="totalToken">⚡ Total tokens: —</div>
   <label class="sort-label">Sort accounts
     <select id="sortMode">
       <option value="group">Group, then name</option>
@@ -54,6 +57,7 @@
     <h3 id="modalTitle">New Account</h3>
     <label>Account Name *<input id="fName" placeholder="e.g. My Main Account"></label>
     <label>Note (optional)<textarea id="fNote" rows="2" maxlength="500" placeholder="What is this account for? e.g. Client work, renews on the 5th…"></textarea></label>
+    <label>Color Tag (optional)<input id="fTag" maxlength="24" placeholder="e.g. VIP, Client, Renew"></label>
     <label>Group / Folder<input id="fGroup" list="groupOptions" placeholder="e.g. Work"><datalist id="groupOptions"></datalist></label>
     <label class="check"><input type="checkbox" id="fAutoOpen"> Auto-open this account when MuseDix starts</label>
     <label class="check"><input type="checkbox" id="fPinned"> 📌 Pin to top of the list</label>
@@ -86,12 +90,17 @@
 <div id="sendModal" class="modal hidden">
   <div class="modal-card">
     <h3>✉ Send to All</h3>
+    <label>Template<select id="templateSelect"><option value="">— No template —</option></select></label>
+    <div class="proxy-test"><button type="button" id="templateSave" class="ghost">Save as Template</button>
+    <button type="button" id="templateDelete" class="ghost">Delete Template</button></div>
     <label>Message<textarea id="sendText" rows="4" placeholder="Type the message to send to every selected account…"></textarea></label>
     <label>Send to<select id="sendGroup"><option value="">All accounts</option></select></label>
     <label class="check"><input type="checkbox" id="sendOpenClosed" checked> Open closed accounts first</label>
     <label class="check"><input type="checkbox" id="sendPressEnter" checked> Press Enter to send (uncheck = only fill the box)</label>
+    <label>Schedule for later (optional)<input id="scheduleAt" type="datetime-local"></label>
+    <div id="scheduleList" class="schedule-list"></div>
     <p id="sendResult" class="send-result"></p>
-    <div class="modal-actions"><button id="sendCancel" class="ghost">Cancel</button><button id="sendGo" class="add-btn">Send</button></div>
+    <div class="modal-actions"><button id="sendCancel" class="ghost">Cancel</button><button id="scheduleGo" class="ghost">⏰ Schedule</button><button id="sendGo" class="add-btn">Send</button></div>
   </div>
 </div>
 
@@ -131,6 +140,43 @@
       <button type="button" id="backupImportReplace" class="ghost">Import (Replace All)</button></div>
       <small class="proxy-note">Backup saves the account list, groups and proxies. Login sessions stay in each profile on this PC and do not travel in a backup.</small>
     </div>
+    <div class="proxy-box">
+      <b>🎨 Appearance</b>
+      <label>Accent color<select id="setAccent"><option value="gold">Gold / Teal</option><option value="teal">Teal / Blue</option><option value="purple">Purple / Pink</option><option value="pink">Pink / Orange</option><option value="blue">Blue / Violet</option><option value="green">Green / Teal</option></select></label>
+      <label>Font size <span id="fontSizeVal"></span><input id="setFontSize" type="range" min="12" max="18" step="1"></label>
+      <label class="check"><input type="checkbox" id="setTray"> Minimize to system tray</label>
+      <label class="check"><input type="checkbox" id="setStartWin"> Start MuseDix with Windows</label>
+      <label class="check"><input type="checkbox" id="setCrash"> Crash recovery — reopen accounts that were open</label>
+    </div>
+    <div class="proxy-box">
+      <b>🔒 PIN Lock</b>
+      <p id="pinState" class="send-result"></p>
+      <label>Current PIN<input id="pinCurrent" type="password" inputmode="numeric" autocomplete="off"></label>
+      <label>New PIN (4-8 digits)<input id="pinNew" type="password" inputmode="numeric" autocomplete="off"></label>
+      <div class="proxy-test"><button type="button" id="pinSet" class="ghost">Set PIN</button>
+      <button type="button" id="pinRemove" class="ghost">Remove PIN</button></div>
+    </div>
+    <div class="proxy-box">
+      <b>☁ Google Drive Backup / Sync</b>
+      <p id="syncState" class="send-result"></p>
+      <label>Sync password (encrypts profiles + login cookies)<input id="syncPassword" type="password" autocomplete="new-password" placeholder="At least 6 characters — remember it"></label>
+      <div class="proxy-test"><button type="button" id="syncSavePw" class="ghost">Save Password for Auto Backup</button></div>
+      <label>Google OAuth Client ID<input id="driveClientId" autocomplete="off" placeholder="xxxx.apps.googleusercontent.com"></label>
+      <label>Google OAuth Client Secret<input id="driveClientSecret" type="password" autocomplete="off"></label>
+      <div class="proxy-test"><button type="button" id="driveConnect" class="ghost">Connect Google Drive</button>
+      <button type="button" id="driveDisconnect" class="ghost">Disconnect</button></div>
+      <div class="proxy-test"><button type="button" id="driveSyncNow" class="add-btn">☁ Sync Now to Drive</button>
+      <button type="button" id="driveRestore" class="ghost">Restore from Drive</button></div>
+      <div class="proxy-test"><button type="button" id="syncChooseFolder" class="ghost">Choose Drive Folder…</button>
+      <button type="button" id="syncFolderNow" class="ghost">Sync to Folder</button>
+      <button type="button" id="syncFolderRestore" class="ghost">Restore from Folder</button></div>
+      <div class="proxy-test"><button type="button" id="syncExportFile" class="ghost">Export Encrypted File</button>
+      <button type="button" id="syncImportFile" class="ghost">Import Encrypted File</button></div>
+      <label class="check"><input type="checkbox" id="setAutoBackup"> Auto backup to Google Drive</label>
+      <label>Auto backup every<select id="setAutoBackupHours"><option value="1">1 hour</option><option value="6">6 hours</option><option value="12">12 hours</option><option value="24">24 hours</option></select></label>
+      <label>Restore mode<select id="syncRestoreMode"><option value="merge">Merge (add accounts)</option><option value="replace">Replace all accounts</option></select></label>
+      <small class="proxy-note">Sync file is password-encrypted (AES-256) and includes login cookies, so you can restore the same profiles on any PC. Some logins may still ask to sign in again if Muse expires the session. Never share the sync password or file.</small>
+    </div>
     <div class="modal-actions"><button id="settingsClose" class="ghost">Close</button><button id="settingsSave" class="add-btn">Save Settings</button></div>
   </div>
 </div>
@@ -169,6 +215,23 @@
     <label class="check"><input type="checkbox" id="healthOpenClosed" checked> Open closed accounts first for a live check</label>
     <div id="healthBody" class="health-body"></div>
     <div class="modal-actions"><button id="healthClose" class="ghost">Close</button></div>
+  </div>
+</div>
+<div id="bulkModal" class="modal hidden">
+  <div class="modal-card wide">
+    <h3>＋＋ Bulk Add Accounts</h3>
+    <label>One account per line — Name | Group | Note<textarea id="bulkText" rows="8" placeholder="Muse 1 | Work | Main account&#10;Muse 2 | Work&#10;Muse 3 | Personal"></textarea></label>
+    <p id="bulkResult" class="send-result">Each account gets its own isolated profile.</p>
+    <div class="modal-actions"><button id="bulkCancel" class="ghost">Cancel</button><button id="bulkGo" class="add-btn">Add All</button></div>
+  </div>
+</div>
+<div id="pinGate" class="modal hidden">
+  <div class="modal-card">
+    <h3>🔒 MuseDix Locked</h3>
+    <p class="send-result">Enter your PIN to unlock.</p>
+    <label>PIN<input id="pinGateInput" type="password" inputmode="numeric" autocomplete="off"></label>
+    <p id="pinGateResult" class="send-result"></p>
+    <div class="modal-actions"><button id="pinGateGo" class="add-btn">Unlock</button></div>
   </div>
 </div>
 <div id="toast" class="toast hidden"></div>
