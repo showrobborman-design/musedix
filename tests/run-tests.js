@@ -385,4 +385,12 @@ assert.deepStrictEqual(cs15({browserChoice:{mode:'ungoogled'}}).browserChoice,{m
 for(const id of ['zoomMinus','zoomPlus','zoomApply','zoomVal','glassRow','accentRow','bcMode','bcPath','bcBrowse','bcSave','bcActive'])
   assert.ok(html152.includes('id="'+id+'"'),'v153 id: '+id);
 assert.ok(html152.includes('built-in session does not carry over')); // honest note in UI
-console.log('All tests passed (228/228)');
+// v1.5.3 sidebar stat cards + Live Status (MuseDix features only)
+for(const id of ['statRunning','statLoggedIn','statLoggedOut','statSaved','liveList'])
+  assert.ok(html152.includes('id="'+id+'"'),'stat id: '+id);
+for(const label of ['RUNNING','LOGGED IN','LOGGED OUT','SAVED','Live Status'])
+  assert.ok(html152.includes(label),'stat label: '+label);
+assert.ok(app152.includes("$('statRunning')")&&app152.includes("$('liveList')")); // wired to real accounts
+for(const banned of ['Create Account','Verify age','MuMu','headless'])
+  assert.ok(!html152.includes(banned),'not in UI: '+banned);
+console.log('All tests passed (240/240)');

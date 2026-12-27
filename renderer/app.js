@@ -165,6 +165,17 @@ function render(){
   $('totalCount').textContent = bn(accounts.length);
   $('openCount').textContent = bn(accounts.filter(a=>a.isOpen).length);
   $('loggedInCount').textContent = bn(accounts.filter(a=>loginInfo(a).state==='in').length);
+  // v1.5.3 premium stat cards + Live Status (real counts only)
+  $('statRunning').textContent = bn(accounts.filter(a=>a.isOpen).length);
+  $('statLoggedIn').textContent = bn(accounts.filter(a=>loginInfo(a).state==='in').length);
+  $('statLoggedOut').textContent = bn(accounts.filter(a=>loginInfo(a).state==='out').length);
+  $('statSaved').textContent = bn(accounts.length);
+  $('liveList').innerHTML = accounts.map(a=>{ const li=loginInfo(a); return `
+    <button class="live-item" data-open="${a.id}" title="Open ${esc(a.name)}">
+      <span class="dot ${li.dot}"></span><b>${esc(a.name)}</b>
+      <small>${esc(li.label)}</small>
+      <small class="live-state ${a.isOpen?'open':'closed'}">${a.isOpen?'● Open':'Closed'}</small>
+    </button>`; }).join('') || '<p style="color:var(--muted);font-size:12px;padding:4px">No accounts yet</p>';
   $('totalToken').textContent = totalTokenLabel();
   renderSuggestBar();
   $('accountList').innerHTML = list.map(a => `

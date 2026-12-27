@@ -3,6 +3,7 @@
 - **🪟 Open Together** (sidebar → Tools): set how many accounts to open (default 3) and the stagger delay between them in seconds (default 5), then click **▶ Open Together** — the first closed accounts open one by one with that delay. Already-open accounts are skipped, and your count/delay are remembered.
 - **🪟 Window & Glass Theme** (Settings): Browser zoom − / % / + with **Apply** (50–200%, applies to the main window and account windows), 4 Glass Styles (Graphite, Liquid, Tech Dark, Warm Stone) that really change the window look, and 5 round Accent Colors (blue, green, purple, rose, orange). All saved in settings.
 - **🌐 Browser Choice** (Settings): Built-in MuseDix browser (default, unchanged), Google Chrome, Ungoogled Chromium, or a Custom path picked with **Browse…** (chrome.exe). The active path is shown. With an external browser selected, opening an account launches that browser with a separate profile folder per account. Honest note: login in the external browser is separate — the built-in session does not carry over.
+- **📊 Sidebar stat cards + Live Status**: premium cards at the top of the sidebar — RUNNING (open windows), LOGGED IN, LOGGED OUT, SAVED (total accounts), all real counts — with a Live Status list under them showing every account open/closed and its login state; click a row to open that account.
 - Window opening only: MuseDix does not log in for you — you sign in yourself with your password on the official muse.ai page in each window.
 
 ## v1.5.2

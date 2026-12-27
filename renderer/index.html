@@ -12,6 +12,16 @@
   <div class="brand"><div class="logo">M</div><div class="brand-text"><h1>Muse<span>Dix</span></h1><p>Multi-Account Browser</p></div>
     <button id="menuToggle" class="menu-toggle" title="Hide menu (Ctrl+M)" aria-expanded="true" aria-label="Hide menu">☰</button></div>
   <button id="addBtn" class="add-btn">＋ Add New Account</button>
+  <div class="stat-cards">
+    <div class="stat-card running"><small>RUNNING</small><b id="statRunning">0</b></div>
+    <div class="stat-card logged-in"><small>LOGGED IN</small><b id="statLoggedIn">0</b></div>
+    <div class="stat-card logged-out"><small>LOGGED OUT</small><b id="statLoggedOut">0</b></div>
+    <div class="stat-card saved"><small>SAVED</small><b id="statSaved">0</b></div>
+  </div>
+  <div class="live-status">
+    <div class="live-head"><span class="live-dot"></span>Live Status</div>
+    <div id="liveList" class="live-list"></div>
+  </div>
   <button id="menuShowBar" class="menu-show-bar hidden" title="Show menu (Ctrl+M)">☰ Show Menu</button>
   <section class="menu-section" data-menu-section="tools">
     <button class="menu-head" data-menu-head="tools" aria-expanded="true"><span>Tools</span><span class="menu-chevron">▾</span></button>
