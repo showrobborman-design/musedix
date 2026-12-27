@@ -343,3 +343,18 @@ body[data-glass="warm-stone"] .o1{background:#92400e}body[data-glass="warm-stone
 .live-item .live-state{font-weight:800}
 .live-item .live-state.open{color:#4ade80}.live-item .live-state.closed{color:#94a3b8}
 body.light .stat-card,body.light .live-status{background:linear-gradient(160deg,rgba(255,255,255,.85),rgba(255,255,255,.55))}
+
+.dot.purple{background:#c084fc;box-shadow:0 0 10px rgba(192,132,252,.85)}
+.dot.orange{background:#fb923c;box-shadow:0 0 10px rgba(251,146,60,.85)}
+.login-dot.purple{background:#c084fc;box-shadow:0 0 12px rgba(192,132,252,.9)}
+.login-dot.orange{background:#fb923c;box-shadow:0 0 12px rgba(251,146,60,.9)}
+.row-login.locked{color:#fdba74}.row-login.verify{color:#d8b4fe}
+body.light .row-login.locked{color:#c2410c}body.light .row-login.verify{color:#7e22ce}
+.stat-card.locked{--sc:#fb923c}.stat-card.verify{--sc:#c084fc}
+
+.check-toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:4px 0 12px}
+.check-btn{font-weight:800;border-radius:999px;padding:9px 18px}
+.check-btn.token{background:linear-gradient(135deg,#6d28d9,#2563eb);color:#fff;border-color:transparent}
+.check-btn.account{background:linear-gradient(135deg,#0f766e,#16a34a);color:#fff;border-color:transparent}
+.check-btn.stop{background:linear-gradient(135deg,#b45309,#dc2626);color:#fff;border-color:transparent}
+.check-status{color:var(--muted);font-size:12.5px;font-weight:700}

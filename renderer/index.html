@@ -17,6 +17,8 @@
     <div class="stat-card logged-in"><small>LOGGED IN</small><b id="statLoggedIn">0</b></div>
     <div class="stat-card logged-out"><small>LOGGED OUT</small><b id="statLoggedOut">0</b></div>
     <div class="stat-card saved"><small>SAVED</small><b id="statSaved">0</b></div>
+    <div class="stat-card locked"><small>🔒 LOCKED</small><b id="statLocked">0</b></div>
+    <div class="stat-card verify"><small>🪪 VERIFY ID</small><b id="statVerify">0</b></div>
   </div>
   <div class="live-status">
     <div class="live-head"><span class="live-dot"></span>Live Status</div>
@@ -56,6 +58,7 @@
           <option value="recent">Recently opened</option>
         </select>
       </label>
+      <div id="statusChips" class="group-chips"></div>
       <div id="groupChips" class="group-chips"></div>
     </div>
   </section>
@@ -80,6 +83,12 @@
     <div><h2>All Muse Accounts <em>in One Place</em></h2><p>Each account has a completely separate profile — cookies, login and storage never mix.</p></div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><button id="healthAllBtn" class="ghost">🩺 Health Check All</button><button id="updateBtn" class="ghost">⬆ Check Update</button><button id="themeBtn" class="ghost" title="Dark / Light mode">☀ Light</button><button id="refreshAllBtn" class="ghost">↻ Refresh All Status</button><div class="badge">🔒 Isolated Profile</div></div>
   </header>
+  <div class="check-toolbar">
+    <button id="checkTokenBtn" class="ghost check-btn token">⚡ Check Token</button>
+    <button id="checkAccountBtn" class="ghost check-btn account">✓ Check Account</button>
+    <button id="stopCheckBtn" class="ghost check-btn stop">⏹ Stop</button>
+    <span id="checkStatus" class="check-status"></span>
+  </div>
   <div id="suggestBar" class="suggest-bar hidden"></div>
   <div class="list-head"><span>Account</span><span>Login</span><span>Tokens</span><span>Proxy</span><span>Window</span><span></span></div>
   <section id="cards" class="rows"></section>

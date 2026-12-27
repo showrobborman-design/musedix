@@ -127,11 +127,17 @@ function setChecking(id){
     ? { ...a, login:{ state:'checking', label:'Checking', detail:'Page is loading', checkedAt:new Date().toISOString(), live:true } } : a));
   broadcast();
 }
+let checkStopRequested=false;
 async function scanAllQuota(){
+  checkStopRequested=false;
   const results = [];
-  for(const id of [...accountWindows.keys()]) results.push(await scanQuota(id).catch(()=>({ok:false})));
-  return results;
+  for(const id of [...accountWindows.keys()]){
+    if(checkStopRequested) break;
+    results.push(await scanQuota(id).catch(()=>({ok:false})));
+  }
+  return { results, stopped:checkStopRequested };
 }
+ipcMain.handle('accounts:stopCheck',()=>{ checkStopRequested=true; return { ok:true, stopped:true }; });
 
 function createMainWindow(){
   mainWindow = new BrowserWindow({
@@ -981,10 +987,11 @@ async function runDailyLoginCheck(force){
   if(loginCheckRunning||process.env.MUSEDIX_DEMO) return { ok:false, error:'Login check already running' };
   if(!force&&!st.dailyLoginCheck) return { ok:false, skipped:true };
   if(!force&&!loginCheckDue(st.lastLoginCheckAt, Date.now(), st.loginCheckHours)) return { ok:false, skipped:true };
-  loginCheckRunning=true;
+  loginCheckRunning=true; checkStopRequested=false;
   try{
     const results=[];
     for(const acc of loadAccounts()){
+      if(checkStopRequested) break;
       const win=accountWindows.get(acc.id);
       if(win&&!win.isDestroyed()){
         const r=await scanQuota(acc.id).catch(()=>null);
@@ -999,7 +1006,7 @@ async function runDailyLoginCheck(force){
     if(mainWindow&&!mainWindow.isDestroyed())
       mainWindow.webContents.send('app:loginCheckDone',{ results, summary });
     broadcast();
-    return { ok:true, results, summary };
+    return { ok:true, results, summary, stopped:checkStopRequested };
   }finally{ loginCheckRunning=false; }
 }
 ipcMain.handle('accounts:dailyLoginCheck',()=>runDailyLoginCheck(true));

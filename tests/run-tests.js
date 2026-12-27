@@ -34,6 +34,15 @@ assert.strictEqual(parseLoginState({ url:'https://muse.ai/', text:'Loading…', 
 assert.strictEqual(parseLoginState({}).state, 'checking');
 // Stray sign-in link must not override a real logged-in page
 assert.strictEqual(parseLoginState({ url:'https://muse.ai/', text:'New chat Chats', buttons:['New chat','Chats'], links:['Sign in'], placeholders:['Message'], hasComposer:true }).state, 'in');
+// v1.5.4: locked/checkpoint + selfie/ID verification labels (visible text only)
+assert.strictEqual(parseLoginState({ url:'https://muse.ai/', text:'Verify your identity. Take a selfie to continue.', buttons:['Continue'] }).state, 'verify');
+assert.strictEqual(parseLoginState({ url:'https://muse.ai/', text:'Confirm your identity — upload your government-issued ID', buttons:['Upload'] }).state, 'verify');
+assert.strictEqual(parseLoginState({ url:'https://muse.ai/checkpoint', text:'Your account is locked. We noticed unusual activity.', buttons:['Continue'] }).state, 'locked');
+assert.strictEqual(parseLoginState({ url:'https://muse.ai/', text:'This account has been suspended. You can request a review.', buttons:['Request review'] }).state, 'locked');
+// verification-code sign-in is NOT selfie/ID verification
+assert.strictEqual(parseLoginState({ url:'https://muse.ai/login', text:'Enter the verification code we sent to your email', inputTypes:['email'] }).state, 'out');
+// normal logged-in page stays logged in
+assert.strictEqual(parseLoginState({ url:'https://muse.ai/', text:'Chats New chat', buttons:['New chat','Log out'], placeholders:['Message'], hasComposer:true }).state, 'in');
 const { cleanProxy, proxyRules, publicProxy } = require('../lib/proxy');
 assert.strictEqual(cleanProxy({host:''}), null); // empty = Direct
 assert.strictEqual(proxyRules(cleanProxy({type:'socks5',host:'1.2.3.4',port:1080})), 'socks5://1.2.3.4:1080');
@@ -211,6 +220,7 @@ assert.strictEqual(loginCheckDue(null,Date.now(),24),true);
 assert.strictEqual(loginCheckDue(new Date(Date.now()-25*3600000).toISOString(),Date.now(),24),true);
 assert.strictEqual(loginCheckDue(new Date(Date.now()-3600000).toISOString(),Date.now(),24),false);
 assert.strictEqual(loginCheckSummary([{state:'in'},{state:'out'},{state:'checking'}]).label,'1 logged in, 1 NOT logged in, 1 checking');
+assert.strictEqual(loginCheckSummary([{state:'in'},{state:'locked'},{state:'verify'}]).label,'1 logged in, 1 LOCKED, 1 selfie/ID verification');
 assert.strictEqual(cs13({}).dailyLoginCheck,true); assert.strictEqual(cs13({loginCheckHours:12}).loginCheckHours,12);
 // 3 backup history / restore points (cap, meta hides accounts, deep copy)
 let pts=addRestorePoint([],makeRestorePoint([{id:'x',name:'Muse 1'}],{theme:'dark'},'Manual','2026-12-21T10:00:00Z'));
@@ -393,4 +403,10 @@ for(const label of ['RUNNING','LOGGED IN','LOGGED OUT','SAVED','Live Status'])
 assert.ok(app152.includes("$('statRunning')")&&app152.includes("$('liveList')")); // wired to real accounts
 for(const banned of ['Create Account','Verify age','MuMu','headless'])
   assert.ok(!html152.includes(banned),'not in UI: '+banned);
-console.log('All tests passed (240/240)');
+// v1.5.4: status cards, filter chips, check toolbar wired; banned automation absent
+for(const label of ['statLocked','statVerify','statusChips','checkTokenBtn','checkAccountBtn','stopCheckBtn'])
+  assert.ok(html152.includes(label),'v1.5.4 UI: '+label);
+assert.ok(app152.includes("dailyLoginCheck")&&app152.includes("refreshAllQuota")&&app152.includes("stopCheck"));
+for(const banned of ['Verify ID','Get OTP','Export for Selling','2Captcha','Unlock CP'])
+  assert.ok(!html152.includes(banned),'not in UI: '+banned);
+console.log('All tests passed');

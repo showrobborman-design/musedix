@@ -4,6 +4,7 @@ let accounts = [], editingId = null, deletingId = null, selectedColor = COLORS[0
 let settings = { theme:'dark', lowTokenThreshold:20, tokenAlerts:true, autoOpenOnStart:true, refreshSeconds:20, sortMode:'group', updateUrl:'', accent:'gold', fontSize:14, templates:[], menu:{hidden:false,folded:{tools:false,filters:false,more:false}} };
 let visibleList = [];
 let activeGroup = '';
+let activeStatus='';
 const groupOf = a => (a.group||'Ungrouped');
 const ACCENTS={gold:['#f5c542','#2dd4bf'],teal:['#2dd4bf','#38bdf8'],purple:['#a78bfa','#e879f9'],pink:['#fb7185','#f97316'],blue:['#38bdf8','#818cf8'],green:['#4ade80','#2dd4bf']};
 function applyWhiteLabel(){ const wl=(settings.pro&&settings.pro.whiteLabel)||{};
@@ -75,6 +76,8 @@ function loginInfo(a){
   const l = a.login;
   if(l && l.state==='in') return { state:'in', label:'Logged in', dot:'green' };
   if(l && l.state==='out') return { state:'out', label:'Not logged in', dot:'red' };
+  if(l && l.state==='locked') return { state:'locked', label:'🔒 Locked / Checkpoint', dot:'orange' };
+  if(l && l.state==='verify') return { state:'verify', label:'🪪 Selfie/ID verification', dot:'purple' };
   return { state:'checking', label:'Checking', dot:'amber' };
 }
 function loginHtml(a){
@@ -157,8 +160,13 @@ function render(){
   $('groupChips').innerHTML = [''].concat(groups).map(g =>
     `<button class="chip ${g===activeGroup?'sel':''}" data-group="${esc(g)}">${g?esc(g):'All Groups'} <small>${g?accounts.filter(a=>groupOf(a)===g).length:accounts.length}</small></button>`).join('');
   document.querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>{activeGroup=b.dataset.group;render();});
+  const statusDefs=[['','All'],['in','Logged in'],['locked','🔒 Locked'],['verify','🪪 Verification']];
+  $('statusChips').innerHTML = statusDefs.map(([v,label])=>
+    `<button class="chip ${v===activeStatus?'sel':''}" data-status="${v}">${label} <small>${v?accounts.filter(a=>loginInfo(a).state===v).length:accounts.length}</small></button>`).join('');
+  document.querySelectorAll('[data-status]').forEach(b=>b.onclick=()=>{activeStatus=b.dataset.status;render();});
   $('groupOptions').innerHTML = groups.map(g=>`<option value="${esc(g)}">`).join('');
   const list = sortClient(accounts.filter(a => (!activeGroup || groupOf(a)===activeGroup) &&
+    (!activeStatus || loginInfo(a).state===activeStatus) &&
     (!q || (a.name+' '+(a.note||'')+' '+(a.tag||'')+' '+groupOf(a)+' '+((a.proxy&&a.proxy.host)||'')).toLowerCase().includes(q))));
   visibleList = list;
   if($('sortMode').value!==(settings.sortMode||'group')) $('sortMode').value=settings.sortMode||'group';
@@ -170,6 +178,8 @@ function render(){
   $('statLoggedIn').textContent = bn(accounts.filter(a=>loginInfo(a).state==='in').length);
   $('statLoggedOut').textContent = bn(accounts.filter(a=>loginInfo(a).state==='out').length);
   $('statSaved').textContent = bn(accounts.length);
+  $('statLocked').textContent = bn(accounts.filter(a=>loginInfo(a).state==='locked').length);
+  $('statVerify').textContent = bn(accounts.filter(a=>loginInfo(a).state==='verify').length);
   $('liveList').innerHTML = accounts.map(a=>{ const li=loginInfo(a); return `
     <button class="live-item" data-open="${a.id}" title="Open ${esc(a.name)}">
       <span class="dot ${li.dot}"></span><b>${esc(a.name)}</b>
@@ -777,6 +787,30 @@ async function runLoginCheck(btn){
   else toast('❌ '+((r&&r.error)||'Login check failed'));
 }
 $('loginCheckBtn').onclick=()=>runLoginCheck($('loginCheckBtn'));
+// v1.5.4 check toolbar: Check Account / Check Token / Stop (real checks)
+$('checkAccountBtn').onclick=async()=>{
+  $('checkStatus').textContent='Checking all accounts…';
+  const r=await window.musedix.dailyLoginCheck().catch(e=>({ok:false,error:e.message}));
+  if(r&&r.ok){ $('checkStatus').textContent=(r.stopped?'⏹ Stopped · ':'✓ ')+r.summary.label;
+    toast((r.stopped?'⏹ Check stopped: ':'✓ Check Account: ')+r.summary.label);
+    accounts=await window.musedix.list(); render(); }
+  else { $('checkStatus').textContent=''; toast('❌ '+((r&&r.error)||'Check failed')); }
+};
+$('checkTokenBtn').onclick=async()=>{
+  const open=accounts.filter(a=>a.isOpen).length;
+  if(!open){ toast('⚡ No account window open — open accounts first, or use Check Account (checks closed ones in background)'); return; }
+  $('checkStatus').textContent='Refreshing tokens…';
+  const r=await window.musedix.refreshAllQuota().catch(()=>null);
+  const n=r&&r.results?r.results.filter(x=>x&&x.ok).length:0;
+  $('checkStatus').textContent=(r&&r.stopped?'⏹ Stopped · ':'⚡ ')+n+' account token(s) refreshed';
+  toast((r&&r.stopped?'⏹ Stopped — ':'⚡ Check Token: ')+n+' refreshed');
+  accounts=await window.musedix.list(); render();
+};
+$('stopCheckBtn').onclick=async()=>{
+  await window.musedix.stopCheck().catch(()=>null);
+  $('checkStatus').textContent='⏹ Stopping check…';
+  toast('⏹ Stop requested — running check will stop');
+};
 $('loginCheckNow').onclick=()=>runLoginCheck($('loginCheckNow'));
 async function runProxyCheck(btn){
   const old=btn?btn.textContent:'';

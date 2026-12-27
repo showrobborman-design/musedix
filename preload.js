@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld('musedix', {
   close: (id) => ipcRenderer.invoke('accounts:close', id),
   refreshQuota: (id) => ipcRenderer.invoke('accounts:refreshQuota', id),
   refreshAllQuota: () => ipcRenderer.invoke('accounts:refreshAllQuota'),
+  stopCheck: () => ipcRenderer.invoke('accounts:stopCheck'),
   checkQuota: (id) => ipcRenderer.invoke('accounts:checkQuota', id),
   testProxy: (proxy) => ipcRenderer.invoke('accounts:testProxy', proxy),
   sendToAll: (input) => ipcRenderer.invoke('accounts:sendToAll', input),

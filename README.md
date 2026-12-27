@@ -1,4 +1,11 @@
-# MuseDix v1.5.3
+# MuseDix v1.5.4
+## New in v1.5.4 — Account status check (Locked / Selfie-ID verification)
+- **Status labels from visible page text**: when an open account page asks for selfie/ID verification, the account is labelled **🪪 Selfie/ID verification**; when it shows the account locked / suspended / at a checkpoint, it is labelled **🔒 Locked / Checkpoint**. Logged in / Not logged in / Checking work as before. Read-only: MuseDix only reads what the page itself shows — it never submits ID/selfie, unlocks, or bypasses anything. You open the account and do the verification yourself.
+- **Sidebar stat cards**: new **🔒 LOCKED** and **🪪 VERIFY ID** cards with real counts, next to RUNNING / LOGGED IN / LOGGED OUT / SAVED.
+- **Check toolbar** (top of the account list): **⚡ Check Token** refreshes tokens of all open accounts, **✓ Check Account** checks every account's status (closed ones in a hidden background window, same as Daily Login Check), **⏹ Stop** stops a running check. All three really work; the result line shows the summary, including LOCKED / selfie-ID counts.
+- **Status filter** (Sort & Groups): All / Logged in / 🔒 Locked / 🪪 Verification chips with counts — tap one to see only those accounts. Row badge and Live Status show the same label.
+
+## v1.5.3
 ## New in v1.5.3 — Open Together
 - **🪟 Open Together** (sidebar → Tools): set how many accounts to open (default 3) and the stagger delay between them in seconds (default 5), then click **▶ Open Together** — the first closed accounts open one by one with that delay. Already-open accounts are skipped, and your count/delay are remembered.
 - **🪟 Window & Glass Theme** (Settings): Browser zoom − / % / + with **Apply** (50–200%, applies to the main window and account windows), 4 Glass Styles (Graphite, Liquid, Tech Dark, Warm Stone) that really change the window look, and 5 round Accent Colors (blue, green, purple, rose, orange). All saved in settings.
