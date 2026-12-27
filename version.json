@@ -1,7 +1,1 @@
-{
-  "version": "1.5.4",
-  "url": "https://github.com/showrobborman-design/musedix/releases/latest",
-  "downloadUrl": "https://github.com/showrobborman-design/musedix/releases/download/v1.5.4/MuseDix-1.5.4.exe",
-  "fileName": "MuseDix-1.5.4.exe",
-  "notes": "MuseDix v1.5.4 - Account status check: Locked/Checkpoint and Selfie/ID verification labels from visible page text (read-only, no bypass/auto-verify), LOCKED + VERIFY ID sidebar stat cards, status filter chips, Check Token / Check Account / Stop toolbar"
-}
+{"downloadUrl":"https://github.com/showrobborman-design/musedix/archive/refs/heads/main.zip","fileName":"MuseDix-1.5.4.zip","notes":"MuseDix v1.5.4 - Account status check: Locked/Checkpoint and Selfie/ID verification labels from visible page text (read-only, no bypass/auto-verify), LOCKED + VERIFY ID sidebar stat cards, status filter chips, Check Token / Check Account / Stop toolbar","url":"https://github.com/showrobborman-design/musedix/archive/refs/heads/main.zip","version":"1.5.4","zip_url":"https://github.com/showrobborman-design/musedix/archive/refs/heads/main.zip"}

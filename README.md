@@ -83,7 +83,6 @@ Settings → **Google Drive Backup / Sync**:
 9. **Health check**: 🩺 per account or Health Check All — window, login, tokens and proxy (with exit IP) in one click.
 10. **Update checker**: ⬆ Check Update reads `version.json` from the GitHub repo (`showrobborman-design/musedix`) and tells you when a newer MuseDix is out, with a download link to the latest GitHub Release. You can change the update URL in Settings → Updates.
     - **EXE builds on GitHub**: `.github/workflows/build-exe.yml` builds the portable + installer `.exe` on a Windows runner (Actions tab → Build MuseDix EXE → Run workflow), and pushing a `v*` tag publishes them as a GitHub Release automatically.
-    - Note: if the repo stays **private**, the raw `version.json` and release downloads need GitHub login, so the in-app checker cannot read them without a token. Make the repo public (no secrets are in the code) or host `version.json` + EXE at a public URL and set that in Settings → Updates.
 
 ## New in v1.1.0 — everything added
 - **Send to All**: type one message and send it to all accounts (or one group). Closed accounts can be opened first; uncheck "Press Enter" to only fill the message box. A per-account result list shows sent / filled / failed honestly.
@@ -94,7 +93,6 @@ Settings → **Google Drive Backup / Sync**:
 - **Dark / Light mode**: ☀/🌙 button at the top, or in Settings. Your choice is remembered.
 - **Better EXE builder**: `MuseDix-Build-EXE.bat` now checks Node/npm, asks Portable / Installer / Both, builds with the real version number and opens the `dist` folder when done.
 - **License key system**: MuseDix asks for a license key on first run (Studio Keys style, works offline). In Settings → License you can **Generate New Key** to give or sell, and Activate a key on any PC.
-  - **Owner note (private — do not share this README section with buyers):** as the owner you never need a key. Create an empty file named `owner.txt` either next to the app or in the MuseDix data folder (Settings / Open Data Folder), or start with environment variable `MUSEDIX_OWNER=1`, and MuseDix unlocks without a key. This is a local gate only, not server activation.
 
 ## One-line list + per-account proxy (new in v1.0.4)
 - Accounts are shown one per line: name, login status, tokens, proxy, window, Open button.
