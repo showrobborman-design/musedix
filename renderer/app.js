@@ -330,7 +330,7 @@ $('testProxyBtn').onclick = async () => {
   const r = await window.musedix.testProxy({ type:$('fProxyType').value, host:$('fProxyHost').value, port:$('fProxyPort').value, username:$('fProxyUser').value, password:$('fProxyPass').value }).catch(e=>({ok:false,error:e.message}));
   btn.textContent='Test Proxy';
   $('proxyResult').textContent = r && r.ok ? '✅ Works'+(r.ip?' · IP '+r.ip:'') : '❌ '+((r&&r.error)||'Failed');
-  $('proxyResult').style.color = r && r.ok ? '#86efac' : '#fda4af';
+  $('proxyResult').style.color = r && r.ok ? '#16a34a' : '#e11d48';
 };
 $('search').oninput = render;
 $('dataDirBtn').onclick = () => window.musedix.openDataDir();
@@ -490,9 +490,16 @@ async function doCheckUpdate(showInSettings){
       const done='✅ Update v'+d.latestVersion+' downloaded: '+d.fileName;
       if(showInSettings) $('updateResult').textContent=done;
       toast(done);
-      if(confirm(done+'\n\nInstall now?'+(d.isExe?' The installer will open.':' The file folder will open.'))){
+      if(confirm(done+'\n\nInstall now?'+(d.isExe?' The installer will open.':' MuseDix will update itself automatically — accounts and profiles stay untouched.'))){
+        toast('⬆ Installing update…');
         const ins=await window.musedix.installUpdate(d.filePath).catch(e=>({ok:false,error:e.message}));
-        toast(ins&&ins.ok?(ins.launched?'⬆ Installer opened — finish setup, then reopen MuseDix':'📁 Update file shown in folder')
+        if(ins&&ins.ok&&ins.applied){
+          const msg2='✅ Update installed'+(ins.version?' (v'+ins.version+')':'')+' — '+ins.copied+' files copied';
+          if(showInSettings) $('updateResult').textContent=msg2;
+          toast(msg2);
+          if(confirm(msg2+'\n\nRestart MuseDix now to use the new version?'))
+            await window.musedix.restartApp().catch(()=>{});
+        } else toast(ins&&ins.ok?(ins.launched?'⬆ Installer opened — finish setup, then reopen MuseDix':'📁 Update file shown in folder')
           :'❌ '+((ins&&ins.error)||'Install failed'));
       }
     } else if(d&&d.upToDate) toast('✅ MuseDix is up to date (v'+d.currentVersion+')');

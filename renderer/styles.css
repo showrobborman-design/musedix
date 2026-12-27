@@ -358,3 +358,58 @@ body.light .row-login.locked{color:#c2410c}body.light .row-login.verify{color:#7
 .check-btn.account{background:linear-gradient(135deg,#0f766e,#16a34a);color:#fff;border-color:transparent}
 .check-btn.stop{background:linear-gradient(135deg,#b45309,#dc2626);color:#fff;border-color:transparent}
 .check-status{color:var(--muted);font-size:12.5px;font-weight:700}
+
+/* v1.5.5 Light theme fix: every surface readable, no dark leftovers.
+   Glass styles must not force a dark background in light mode. */
+body.light{--gold:#b45309;--teal:#0f766e;--text:#14203c;--muted:#4b5b7d;--border:rgba(20,32,60,.16);background:#eef2fb;color-scheme:light}
+body.light[data-glass="graphite"]{background:#f1f1f4}
+body.light[data-glass="liquid"]{background:#e8f4fb}
+body.light[data-glass="tech-dark"]{background:#e9eefc}
+body.light[data-glass="warm-stone"]{background:#f7f1e8}
+body.light[data-glass] .sidebar{background:rgba(255,255,255,.82)}
+body.light .orb{opacity:.16}
+body.light .sidebar{background:rgba(255,255,255,.82);box-shadow:8px 0 30px rgba(20,32,60,.06)}
+body.light .card{background:linear-gradient(160deg,#ffffff,rgba(255,255,255,.72));box-shadow:0 8px 26px rgba(20,32,60,.08)}
+body.light .card:hover{border-color:rgba(20,32,60,.3)}
+body.light .meta b{color:#24365e}
+body.light .quota{background:rgba(15,118,110,.08)}
+body.light .quota-top b{color:#0f766e}
+body.light .quota.low .quota-top b{color:#be123c}
+body.light .quota.unknown .quota-top b{color:#b45309}
+body.light .qbar,body.light .mini-bar{background:rgba(20,32,60,.14)}
+body.light .login{background:rgba(255,255,255,.75)}
+body.light .login.in b{color:#15803d}
+body.light .login.out b{color:#be123c}
+body.light .login.checking b{color:#b45309}
+body.light .empty{border-color:rgba(20,32,60,.25);background:rgba(255,255,255,.7)}
+body.light .toast{background:#ecfdf5;border-color:rgba(15,118,110,.55);color:#065f46;box-shadow:0 16px 44px rgba(20,32,60,.18)}
+body.light ::-webkit-scrollbar-thumb{background:rgba(20,32,60,.28)}
+body.light .swatch.sel,body.light .accent-dot.sel{border-color:#14203c}
+body.light .glass-btn.sel{background:rgba(180,83,9,.12)}
+body.light .live-item{background:rgba(255,255,255,.75)}
+body.light .live-item .live-state.open{color:#15803d}
+body.light .live-item .live-state.closed{color:#64748b}
+body.light .stat-card{box-shadow:0 8px 22px rgba(20,32,60,.08)}
+body.light .stat-card.running{--sc:#0369a1}
+body.light .stat-card.logged-in{--sc:#15803d}
+body.light .stat-card.logged-out{--sc:#be123c}
+body.light .stat-card.saved{--sc:#b45309}
+body.light .stat-card.locked{--sc:#c2410c}
+body.light .stat-card.verify{--sc:#7e22ce}
+body.light .live-status{box-shadow:0 8px 22px rgba(20,32,60,.08)}
+body.light .row-tokens.low{color:#be123c}
+body.light .row-icon.del:hover,body.light .card-actions .del:hover{color:#be123c}
+body.light .auto-tag{color:#92400e;background:rgba(180,83,9,.12);border-color:rgba(180,83,9,.45)}
+body.light .tag-chip{color:#92400e}
+body.light .history-chart,body.light .health-card,body.light .proxy-box{background:rgba(255,255,255,.75)}
+body.light .settings-box{background:linear-gradient(160deg,#ffffff,rgba(255,255,255,.7));box-shadow:0 10px 30px rgba(20,32,60,.09)}
+body.light .settings-head{background:linear-gradient(90deg,rgba(180,83,9,.12),rgba(15,118,110,.12))}
+body.light .modal{background:rgba(20,32,60,.45)}
+body.light .modal.settings-full{background:rgba(238,242,251,.6)}
+body.light .search,body.light .side-item,body.light .stat,body.light .chip{background:rgba(255,255,255,.78)}
+body.light .chip.sel{background:linear-gradient(135deg,#f5c542,#2dd4bf);color:#14100a}
+body.light .add-btn{background:linear-gradient(135deg,#f5c542,#ffd970 55%,#2dd4bf);color:#14100a}
+body.light .logo{background:linear-gradient(135deg,#f5c542,#2dd4bf)}
+body.light input::placeholder,body.light textarea::placeholder{color:#7c8cab}
+body.light select{color-scheme:light}
+.row-login{white-space:normal;line-height:1.25}

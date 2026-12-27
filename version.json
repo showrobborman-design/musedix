@@ -1,1 +1,8 @@
-{"downloadUrl":"https://github.com/showrobborman-design/musedix/archive/refs/heads/main.zip","fileName":"MuseDix-1.5.4.zip","notes":"MuseDix v1.5.4 - Account status check: Locked/Checkpoint and Selfie/ID verification labels from visible page text (read-only, no bypass/auto-verify), LOCKED + VERIFY ID sidebar stat cards, status filter chips, Check Token / Check Account / Stop toolbar","url":"https://github.com/showrobborman-design/musedix/archive/refs/heads/main.zip","version":"1.5.4","zip_url":"https://github.com/showrobborman-design/musedix/archive/refs/heads/main.zip"}
+{
+  "version": "1.5.5",
+  "url": "https://github.com/showrobborman-design/musedix/archive/refs/heads/main.zip",
+  "downloadUrl": "https://github.com/showrobborman-design/musedix/archive/refs/heads/main.zip",
+  "zip_url": "https://github.com/showrobborman-design/musedix/archive/refs/heads/main.zip",
+  "fileName": "MuseDix-1.5.5.zip",
+  "notes": "MuseDix v1.5.5 - Auto-apply update: Check Update downloads the ZIP, extracts it (nested musedix-main handled), copies app files into the MuseDix folder and asks to restart. Accounts/profiles/settings never touched."
+}

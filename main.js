@@ -22,6 +22,7 @@ const { cleanFingerprint, effectiveUa, fingerprintScript, RESOLUTIONS, healthSco
   cleanTeam, makeInviteCode, parseAutomationText, cleanAutomation, mergeAccounts, formatBytes,
   idleDue, makeApiToken, cleanCookiesExport, makeKeyFile, readKeyFile, appendLoginLocation } = require('./lib/v15');
 const { cleanOpenTogether, pickClosedAccounts } = require('./lib/openTogether');
+const { applyZipUpdate } = require('./lib/updateApply');
 const { cleanWindowTheme, cleanBrowserChoice, resolveBrowserPath, externalBrowserArgs } = require('./lib/windowTheme');
 const { spawn } = require('child_process');
 const lastActiveAt = new Map(); // accountId -> ms (idle close / memory saver)
@@ -467,8 +468,21 @@ ipcMain.handle('app:installUpdate', async (_e,filePath)=>{
   if(!fp.startsWith(dir)||!fs.existsSync(fp)) return { ok:false, error:'Update file not found — download it again' };
   if(/\.exe$/i.test(fp)){ const err=await shell.openPath(fp);
     return err?{ok:false,error:err}:{ok:true,launched:true}; }
+  if(/\.zip$/i.test(fp)){
+    // v1.5.5 auto-apply: extract (nested musedix-main handled), copy app
+    // files into the app folder. userData/accounts/profiles never touched.
+    const r=await applyZipUpdate(fp, app.getAppPath(), app.getPath('userData'));
+    if(r.ok) return r;
+    shell.showItemInFolder(fp); // fallback: old manual behaviour
+    return { ...r, openedFolder:true };
+  }
   shell.showItemInFolder(fp);
   return { ok:true, openedFolder:true };
+});
+ipcMain.handle('app:restartApp', async ()=>{
+  app.relaunch();
+  setTimeout(()=>app.exit(0), 300);
+  return { ok:true };
 });
 ipcMain.handle('app:openExternal', (_e, url) => {
   if(/^https?:\/\//i.test(String(url||''))) return shell.openExternal(String(url)).then(()=>({ok:true}));

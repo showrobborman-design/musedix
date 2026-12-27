@@ -55,6 +55,7 @@ contextBridge.exposeInMainWorld('musedix', {
   onScheduleDone: (cb) => ipcRenderer.on('app:scheduleDone', (_e, info) => cb(info)),
   downloadUpdate: () => ipcRenderer.invoke('app:downloadUpdate'),
   installUpdate: (fp) => ipcRenderer.invoke('app:installUpdate', fp),
+  restartApp: () => ipcRenderer.invoke('app:restartApp'),
   restorePoints: () => ipcRenderer.invoke('restorePoints:list'),
   createRestorePoint: (label) => ipcRenderer.invoke('restorePoints:create', label),
   restorePoint: (id) => ipcRenderer.invoke('restorePoints:restore', id),

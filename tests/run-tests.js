@@ -409,4 +409,57 @@ for(const label of ['statLocked','statVerify','statusChips','checkTokenBtn','che
 assert.ok(app152.includes("dailyLoginCheck")&&app152.includes("refreshAllQuota")&&app152.includes("stopCheck"));
 for(const banned of ['Verify ID','Get OTP','Export for Selling','2Captcha','Unlock CP'])
   assert.ok(!html152.includes(banned),'not in UI: '+banned);
+
+// v1.5.5: auto-apply ZIP update + Light theme
+const fs155=require('fs'), os155=require('os'), path155=require('path');
+const ua=require('../lib/updateApply');
+const css155=fs155.readFileSync(path155.join(__dirname,'..','renderer','styles.css'),'utf8');
+for(const sel of ['body.light[data-glass] .sidebar','body.light .card{','body.light .meta b','body.light .toast','body.light .stat-card.saved','body.light .settings-box','body.light .live-item{'])
+  assert.ok(css155.includes(sel),'light theme: '+sel);
+assert.ok(app152.includes('restartApp')&&app152.includes('update itself automatically'),'auto-apply UI wired');
+(async()=>{
+  const tmp=fs155.mkdtempSync(path155.join(os155.tmpdir(),'musedix-upd-'));
+  const appDir=path155.join(tmp,'app'), userData=path155.join(tmp,'userData');
+  fs155.mkdirSync(path155.join(appDir,'lib'),{recursive:true});
+  fs155.mkdirSync(userData,{recursive:true});
+  fs155.writeFileSync(path155.join(appDir,'main.js'),'OLD');
+  fs155.writeFileSync(path155.join(appDir,'package.json'),'{"version":"1.5.4"}');
+  fs155.writeFileSync(path155.join(appDir,'owner.txt'),'KEEP-ME');
+  fs155.writeFileSync(path155.join(userData,'accounts.json'),'[{"name":"Real"}]');
+  // Build a real GitHub-style ZIP: nested musedix-main/ + junk that must not copy
+  const stage=path155.join(tmp,'stage','musedix-main');
+  fs155.mkdirSync(path155.join(stage,'lib'),{recursive:true});
+  fs155.mkdirSync(path155.join(stage,'renderer'),{recursive:true});
+  fs155.mkdirSync(path155.join(stage,'node_modules','x'),{recursive:true});
+  fs155.writeFileSync(path155.join(stage,'main.js'),'NEW-MAIN');
+  fs155.writeFileSync(path155.join(stage,'preload.js'),'NEW-PRELOAD');
+  fs155.writeFileSync(path155.join(stage,'package.json'),'{"version":"1.5.5"}');
+  fs155.writeFileSync(path155.join(stage,'lib','updateApply.js'),'NEW-LIB');
+  fs155.writeFileSync(path155.join(stage,'renderer','styles.css'),'NEW-CSS');
+  fs155.writeFileSync(path155.join(stage,'owner.txt'),'EVIL');
+  fs155.writeFileSync(path155.join(stage,'accounts.json'),'EVIL');
+  fs155.writeFileSync(path155.join(stage,'node_modules','x','index.js'),'JUNK');
+  const zipPath=path155.join(tmp,'MuseDix-1.5.5.zip');
+  require('child_process').execFileSync('python3',['-c',
+    "import zipfile,os,sys;z=zipfile.ZipFile(sys.argv[1],'w');[z.write(os.path.join(r,f),os.path.relpath(os.path.join(r,f),sys.argv[2])) for r,d,fs in os.walk(sys.argv[2]) for f in fs];z.close()",
+    zipPath,path155.join(tmp,'stage')]);
+  const r=await ua.applyZipUpdate(zipPath,appDir,userData);
+  assert.strictEqual(r.ok,true,'apply ok: '+JSON.stringify(r));
+  assert.strictEqual(r.version,'1.5.5');
+  assert.strictEqual(fs155.readFileSync(path155.join(appDir,'main.js'),'utf8'),'NEW-MAIN','nested folder copied');
+  assert.strictEqual(fs155.readFileSync(path155.join(appDir,'lib','updateApply.js'),'utf8'),'NEW-LIB');
+  assert.strictEqual(fs155.readFileSync(path155.join(appDir,'owner.txt'),'utf8'),'KEEP-ME','owner.txt untouched');
+  assert.strictEqual(fs155.readFileSync(path155.join(userData,'accounts.json'),'utf8'),'[{"name":"Real"}]','accounts untouched');
+  assert.ok(!fs155.existsSync(path155.join(appDir,'accounts.json')),'accounts.json not copied into app');
+  assert.ok(!fs155.existsSync(path155.join(appDir,'node_modules')),'node_modules not copied');
+  assert.ok(r.copied>=5,'copied count '+r.copied);
+  // Guards: asar + userData overlap refused
+  const r2=await ua.applyZipUpdate(zipPath,path155.join(tmp,'app.asar'),userData);
+  assert.strictEqual(r2.ok,false); assert.strictEqual(r2.asar,true);
+  const r3=await ua.applyZipUpdate(zipPath,userData,userData);
+  assert.strictEqual(r3.ok,false,'userData dest refused');
+  assert.strictEqual(ua.findAppRoot(path155.join(tmp,'stage')),stage,'nested root found');
+  console.log('v1.5.5 auto-apply + light theme tests passed (copied '+r.copied+' files)');
+})().catch(e=>{console.error(e);process.exit(1);});
+
 console.log('All tests passed');

@@ -1,4 +1,8 @@
-# MuseDix v1.5.4
+# MuseDix v1.5.5
+## New in v1.5.5 — Auto-apply update
+- **Check Update now installs by itself**: the update ZIP downloads, extracts (the nested `musedix-main` folder inside GitHub ZIPs is handled automatically), app files copy into the MuseDix folder, and MuseDix asks **Restart now?** — no manual extract, no folder digging.
+- **Accounts/profiles untouched**: only app files (`main.js`, `preload.js`, `lib/`, `renderer/`, …) are copied. Your accounts, profiles, settings and license live in the data folder and are never written by the updater.
+
 ## New in v1.5.4 — Account status check (Locked / Selfie-ID verification)
 - **Status labels from visible page text**: when an open account page asks for selfie/ID verification, the account is labelled **🪪 Selfie/ID verification**; when it shows the account locked / suspended / at a checkpoint, it is labelled **🔒 Locked / Checkpoint**. Logged in / Not logged in / Checking work as before. Read-only: MuseDix only reads what the page itself shows — it never submits ID/selfie, unlocks, or bypasses anything. You open the account and do the verification yourself.
 - **Sidebar stat cards**: new **🔒 LOCKED** and **🪪 VERIFY ID** cards with real counts, next to RUNNING / LOGGED IN / LOGGED OUT / SAVED.
