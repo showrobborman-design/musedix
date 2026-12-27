@@ -1,4 +1,11 @@
-# MuseDix v1.5.2
+# MuseDix v1.5.3
+## New in v1.5.3 — Open Together
+- **🪟 Open Together** (sidebar → Tools): set how many accounts to open (default 3) and the stagger delay between them in seconds (default 5), then click **▶ Open Together** — the first closed accounts open one by one with that delay. Already-open accounts are skipped, and your count/delay are remembered.
+- **🪟 Window & Glass Theme** (Settings): Browser zoom − / % / + with **Apply** (50–200%, applies to the main window and account windows), 4 Glass Styles (Graphite, Liquid, Tech Dark, Warm Stone) that really change the window look, and 5 round Accent Colors (blue, green, purple, rose, orange). All saved in settings.
+- **🌐 Browser Choice** (Settings): Built-in MuseDix browser (default, unchanged), Google Chrome, Ungoogled Chromium, or a Custom path picked with **Browse…** (chrome.exe). The active path is shown. With an external browser selected, opening an account launches that browser with a separate profile folder per account. Honest note: login in the external browser is separate — the built-in session does not carry over.
+- Window opening only: MuseDix does not log in for you — you sign in yourself with your password on the official muse.ai page in each window.
+
+## v1.5.2
 ## New in v1.5.2 — Full-screen Settings
 - **⚙ Settings opens full screen**: a wide page filling the whole window — General, Updates, License, Backup / Restore, Safety, Backup History, Appearance, PIN Lock and Google Drive Sync sit side by side in a multi-column grid, so there is no more long narrow panel to scroll through.
 - **Sticky header + footer**: Save Settings and ✕ Close stay visible at the top, Close / Save Settings at the bottom. Esc also closes. On a small window the grid folds to one column.

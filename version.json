@@ -1,7 +1,7 @@
 {
-  "version": "1.5.2",
+  "version": "1.5.3",
   "url": "https://github.com/showrobborman-design/musedix/releases/latest",
-  "downloadUrl": "https://github.com/showrobborman-design/musedix/releases/download/v1.5.2/MuseDix-1.5.2.exe",
-  "fileName": "MuseDix-1.5.2.exe",
-  "notes": "MuseDix v1.5.2 - Full-screen Settings: settings open as a wide full-screen page with all sections in a multi-column grid (General, Updates, License, Backup, Safety, Appearance, PIN, Google Drive Sync), sticky header/footer with Save and Close - no more long narrow panel"
+  "downloadUrl": "https://github.com/showrobborman-design/musedix/releases/download/v1.5.3/MuseDix-1.5.3.exe",
+  "fileName": "MuseDix-1.5.3.exe",
+  "notes": "MuseDix v1.5.3 - Open Together (open first N closed accounts with stagger delay, default 3 / 5s, login stays manual) + Window & Glass Theme (zoom Apply, 4 glass styles, 5 accent colors) + Browser Choice (Built-in / Google Chrome / Ungoogled Chromium / custom chrome.exe path, per-account external profile folder, separate login)"
 }

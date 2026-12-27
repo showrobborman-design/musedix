@@ -22,6 +22,15 @@
       <button id="proxyCheckBtn" class="ghost">🌐 Check Proxies (dead = off)</button>
       <div class="side-grid"><button id="bulkBtn" class="ghost">＋＋ Bulk Add…</button><button id="tileBtn" class="ghost">▦ Tile Windows</button>
       <button id="csvBtn" class="ghost">⬇ Export CSV</button><button id="lockBtn" class="ghost">🔒 Lock</button></div>
+      <div class="open-together">
+        <div class="ot-title">🪟 Open Together</div>
+        <div class="ot-row">
+          <label>Accounts<input id="otCount" type="number" min="1" max="20" step="1" value="3"></label>
+          <label>Delay (s)<input id="otDelay" type="number" min="0" max="60" step="0.5" value="5"></label>
+        </div>
+        <button id="otBtn" class="ghost ot-btn">▶ Open Together</button>
+        <p class="ot-note">Opens the first closed accounts one by one. Login yourself in each window.</p>
+      </div>
       <div class="total-token" id="totalToken">⚡ Total tokens: —</div>
     </div>
   </section>
@@ -161,7 +170,7 @@
   <div class="modal-card settings-card">
     <div class="settings-head">
       <div class="settings-title"><h3>⚙ Settings</h3><p>Full-screen settings — everything in one wide page, no long narrow panel.</p></div>
-      <div class="settings-head-actions"><span class="settings-ver">v1.5.2</span><button type="button" id="settingsSaveTop" class="add-btn">Save Settings</button><button type="button" id="settingsCloseTop" class="ghost settings-x" title="Close settings (Esc)" aria-label="Close settings">✕</button></div>
+      <div class="settings-head-actions"><span class="settings-ver">v1.5.3</span><button type="button" id="settingsSaveTop" class="add-btn">Save Settings</button><button type="button" id="settingsCloseTop" class="ghost settings-x" title="Close settings (Esc)" aria-label="Close settings">✕</button></div>
     </div>
     <div class="settings-scroll"><div class="settings-grid">
     <div class="proxy-box settings-box"><b>⚙ General</b>
@@ -224,6 +233,45 @@
       <label class="check"><input type="checkbox" id="setTray"> Minimize to system tray</label>
       <label class="check"><input type="checkbox" id="setStartWin"> Start MuseDix with Windows</label>
       <label class="check"><input type="checkbox" id="setCrash"> Crash recovery — reopen accounts that were open</label>
+    </div>
+    <div class="proxy-box settings-box" id="windowThemeBox">
+      <b>🪟 Window &amp; Glass Theme</b>
+      <label>Browser zoom</label>
+      <div class="zoom-row">
+        <button type="button" id="zoomMinus" class="ghost">−</button>
+        <span id="zoomVal">100%</span>
+        <button type="button" id="zoomPlus" class="ghost">+</button>
+        <button type="button" id="zoomApply" class="add-btn">Apply</button>
+      </div>
+      <label>Glass Style</label>
+      <div class="glass-row" id="glassRow">
+        <button type="button" class="ghost glass-btn" data-glass="graphite">Graphite</button>
+        <button type="button" class="ghost glass-btn" data-glass="liquid">Liquid</button>
+        <button type="button" class="ghost glass-btn" data-glass="tech-dark">Tech Dark</button>
+        <button type="button" class="ghost glass-btn" data-glass="warm-stone">Warm Stone</button>
+      </div>
+      <label>Accent Color</label>
+      <div class="accent-row" id="accentRow">
+        <button type="button" class="accent-dot" data-accent-color="blue" title="Blue" style="background:#38bdf8"></button>
+        <button type="button" class="accent-dot" data-accent-color="green" title="Green" style="background:#4ade80"></button>
+        <button type="button" class="accent-dot" data-accent-color="purple" title="Purple" style="background:#a78bfa"></button>
+        <button type="button" class="accent-dot" data-accent-color="rose" title="Rose" style="background:#fb7185"></button>
+        <button type="button" class="accent-dot" data-accent-color="orange" title="Orange" style="background:#f97316"></button>
+      </div>
+    </div>
+    <div class="proxy-box settings-box" id="browserChoiceBox">
+      <b>🌐 Browser Choice</b>
+      <label>Open accounts in<select id="bcMode">
+        <option value="builtin">Built-in MuseDix browser (default)</option>
+        <option value="chrome">Google Chrome</option>
+        <option value="ungoogled">Ungoogled Chromium</option>
+        <option value="custom">Custom path…</option>
+      </select></label>
+      <label>Custom browser path<input id="bcPath" placeholder="C:\Program Files\Google\Chrome\Application\chrome.exe" autocomplete="off"></label>
+      <div class="proxy-test"><button type="button" id="bcBrowse" class="ghost">Browse…</button>
+      <button type="button" id="bcSave" class="add-btn">Save Browser Choice</button></div>
+      <p class="send-result">Active: <span id="bcActive">Built-in MuseDix browser</span></p>
+      <small class="proxy-note">External browser opens each account with its own separate profile folder. Login there is separate — your built-in session does not carry over, so you sign in again in that browser.</small>
     </div>
     <div class="proxy-box settings-box">
       <b>🔒 PIN Lock</b>
@@ -315,7 +363,7 @@
 
 <div id="proModal" class="modal hidden">
   <div class="modal-card wide">
-    <h3>🧰 Pro Tools — 50 Features <small style="color:var(--muted)">v1.5.2</small></h3>
+    <h3>🧰 Pro Tools — 50 Features <small style="color:var(--muted)">v1.5.3</small></h3>
     <label>Account<select id="proAccount"></select></label>
     <p id="proAccountInfo" class="send-result"></p>
     <div class="proxy-box"><b>🌐 Network &amp; Session</b>

@@ -13,7 +13,10 @@ function applyWhiteLabel(){ const wl=(settings.pro&&settings.pro.whiteLabel)||{}
   const foot=document.querySelector('footer'); if(foot) foot.style.display=wl.hideFooter?'none':'';
   document.title=wl.brandName||'MuseDix'; }
 function applyTheme(){ applyWhiteLabel(); document.body.classList.toggle('light', settings.theme==='light'); $('themeBtn').textContent = settings.theme==='light' ? '🌙 Dark' : '☀ Light';
-  const ac=ACCENTS[settings.accent]||ACCENTS.gold;
+  const wt=settings.windowTheme||{};
+  const ACCENT_COLORS={blue:['#38bdf8','#818cf8'],green:['#4ade80','#2dd4bf'],purple:['#a78bfa','#e879f9'],rose:['#fb7185','#f97316'],orange:['#f97316','#f5c542']};
+  const ac=ACCENT_COLORS[wt.accentColor]||ACCENTS[settings.accent]||ACCENTS.gold;
+  document.body.dataset.glass=wt.glass||'graphite';
   document.documentElement.style.setProperty('--gold',ac[0]); document.documentElement.style.setProperty('--teal',ac[1]);
   document.documentElement.style.setProperty('--fs',(settings.fontSize||14)+'px'); applyMenu(); }
 // v1.5.1: sidebar menu collapse (remembered in settings)
@@ -486,12 +489,70 @@ window.musedix.onTokenLow(info => { toast('⚠️ Tokens low — ' + info.name +
 (async () => {
   settings = await window.musedix.getSettings().catch(()=>settings);
   applyTheme();
+  const ot=settings.openTogether||{};
+  if(ot.count) $('otCount').value=ot.count;
+  if(ot.delaySeconds!=null) $('otDelay').value=ot.delaySeconds;
+  initWindowTheme();
   accounts = await window.musedix.list();
   await refreshLicenseState();
   const info = await window.musedix.info().catch(()=>null);
   if(info) $('ver').textContent = '· MuseDix v'+info.version;
   render();
 })();
+
+// ---- v1.5.3 Open Together (window opening only, login stays manual) ----
+$('otBtn').onclick=async()=>{
+  const count=Number($('otCount').value)||3;
+  const delaySeconds=Number($('otDelay').value);
+  $('otBtn').disabled=true; $('otBtn').textContent='Opening…';
+  const r=await window.musedix.openTogether({count,delaySeconds:Number.isFinite(delaySeconds)?delaySeconds:5})
+    .catch(e=>({ok:false,error:e.message}));
+  $('otBtn').disabled=false; $('otBtn').textContent='▶ Open Together';
+  accounts=await window.musedix.list().catch(()=>accounts); render();
+  if(r&&r.ok) toast(r.opened?('🪟 Opened '+r.opened+' account(s): '+r.names.join(', ')):(r.note||'Nothing to open'));
+  else toast('❌ '+((r&&r.error)||'Open Together failed'));
+};
+
+// ---- v1.5.3 Window & Glass Theme + Browser Choice ----
+let wtState={zoom:100,glass:'graphite',accentColor:'blue'};
+function renderWindowTheme(){
+  $('zoomVal').textContent=wtState.zoom+'%';
+  document.querySelectorAll('.glass-btn').forEach(b=>b.classList.toggle('sel',b.dataset.glass===wtState.glass));
+  document.querySelectorAll('.accent-dot').forEach(b=>b.classList.toggle('sel',b.dataset.accentColor===wtState.accentColor));
+}
+async function saveWindowTheme(msg){
+  settings=await window.musedix.setSettings({windowTheme:{...wtState}}).catch(()=>settings);
+  wtState={...wtState,...(settings.windowTheme||{})};
+  applyTheme(); renderWindowTheme();
+  if(msg) toast(msg);
+}
+function initWindowTheme(){
+  wtState={zoom:100,glass:'graphite',accentColor:'blue',...(settings.windowTheme||{})};
+  renderWindowTheme();
+  const bc=settings.browserChoice||{};
+  $('bcMode').value=bc.mode||'builtin'; $('bcPath').value=bc.customPath||'';
+  refreshBrowserActive();
+}
+async function refreshBrowserActive(){
+  const r=await window.musedix.browserActivePath({mode:$('bcMode').value,customPath:$('bcPath').value}).catch(()=>null);
+  if(r) $('bcActive').textContent=r.label;
+}
+$('zoomMinus').onclick=()=>{ wtState.zoom=Math.max(50,wtState.zoom-10); renderWindowTheme(); };
+$('zoomPlus').onclick=()=>{ wtState.zoom=Math.min(200,wtState.zoom+10); renderWindowTheme(); };
+$('zoomApply').onclick=()=>saveWindowTheme('🔍 Zoom '+wtState.zoom+'% applied');
+document.querySelectorAll('.glass-btn').forEach(b=>b.onclick=()=>{ wtState.glass=b.dataset.glass; saveWindowTheme('🪟 Glass: '+b.textContent); });
+document.querySelectorAll('.accent-dot').forEach(b=>b.onclick=()=>{ wtState.accentColor=b.dataset.accentColor; saveWindowTheme('🎨 Accent: '+b.title); });
+$('bcMode').onchange=refreshBrowserActive;
+$('bcPath').oninput=refreshBrowserActive;
+$('bcBrowse').onclick=async()=>{
+  const r=await window.musedix.browserBrowse().catch(e=>({ok:false,error:e.message}));
+  if(r&&r.ok){ $('bcPath').value=r.path; $('bcMode').value='custom'; refreshBrowserActive(); }
+};
+$('bcSave').onclick=async()=>{
+  settings=await window.musedix.setSettings({browserChoice:{mode:$('bcMode').value,customPath:$('bcPath').value.trim()}}).catch(()=>settings);
+  await refreshBrowserActive();
+  toast('🌐 Browser choice saved: '+$('bcActive').textContent);
+};
 
 // ---- v1.3.0 ----
 $('bulkBtn').onclick=()=>{ $('bulkModal').classList.remove('hidden'); setTimeout(()=>$('bulkText').focus(),50); };
@@ -669,6 +730,7 @@ $('settingsBtn').onclick=async()=>{ await _settingsOpen();
   $('setAutoUpdate').checked=settings.autoCheckUpdate!==false;
   $('loginCheckResult').textContent=settings.lastLoginCheckAt?'Last check: '+when(settings.lastLoginCheckAt):'Never checked yet';
   renderRestorePoints();
+  initWindowTheme();
   $('setAutoBackupHours').value=String(settings.autoBackupHours||6);
   refreshPinGate(); refreshSyncState();
 };

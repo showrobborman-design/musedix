@@ -21,6 +21,9 @@ const { cleanFingerprint, effectiveUa, fingerprintScript, RESOLUTIONS, healthSco
   totpCode, cleanVaultEntries, encryptVault, decryptVault, cleanActivity, addActivity,
   cleanTeam, makeInviteCode, parseAutomationText, cleanAutomation, mergeAccounts, formatBytes,
   idleDue, makeApiToken, cleanCookiesExport, makeKeyFile, readKeyFile, appendLoginLocation } = require('./lib/v15');
+const { cleanOpenTogether, pickClosedAccounts } = require('./lib/openTogether');
+const { cleanWindowTheme, cleanBrowserChoice, resolveBrowserPath, externalBrowserArgs } = require('./lib/windowTheme');
+const { spawn } = require('child_process');
 const lastActiveAt = new Map(); // accountId -> ms (idle close / memory saver)
 let lastMainActiveAt = Date.now();
 
@@ -140,6 +143,7 @@ function createMainWindow(){
   mainWindow.setMenuBarVisibility(false);
   mainWindow.on('close', e => { if(loadSettings().minimizeToTray && !quitting && !process.env.MUSEDIX_SCREENSHOT){ e.preventDefault(); mainWindow.hide(); } });
   mainWindow.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+  mainWindow.webContents.once('did-finish-load', ()=>applyZoom());
   if(process.env.MUSEDIX_SCREENSHOT){
     mainWindow.webContents.once('did-finish-load', async () => {
       await new Promise(r => setTimeout(r, 900));
@@ -154,6 +158,10 @@ function createMainWindow(){
       if(process.env.MUSEDIX_SCREENSHOT_MENU_HIDDEN){
         await mainWindow.webContents.executeJavaScript("document.getElementById('menuToggle').click()").catch(()=>{});
         await new Promise(r => setTimeout(r, 600));
+      }
+      if(process.env.MUSEDIX_SCREENSHOT_JS){
+        await mainWindow.webContents.executeJavaScript(process.env.MUSEDIX_SCREENSHOT_JS).catch(()=>{});
+        await new Promise(r => setTimeout(r, 700));
       }
       const img = await mainWindow.webContents.capturePage();
       fs.writeFileSync(process.env.MUSEDIX_SCREENSHOT, img.toPNG());
@@ -172,6 +180,23 @@ function attachProxyAuth(win, proxy){
   });
 }
 async function openAccount(account){
+  // v1.5.3 Browser Choice: external browser = separate profile folder per
+  // account, separate login. Built-in session does not carry over.
+  const bc=cleanBrowserChoice(loadSettings().browserChoice);
+  if(bc.mode!=='builtin' && !process.env.MUSEDIX_DEMO){
+    const exe=resolveBrowserPath(bc, process.platform, process.env, x=>fs.existsSync(x));
+    if(!exe) return { ok:false, error:'External browser not found — check Settings → Browser Choice path, or switch to Built-in' };
+    const profileDir=path.join(app.getPath('userData'),'external-profiles',String(account.id).replace(/[^a-zA-Z0-9_-]/g,'_'));
+    try{ fs.mkdirSync(profileDir,{recursive:true});
+      const child=spawn(exe, externalBrowserArgs(profileDir, account.url), {detached:true, stdio:'ignore'});
+      child.unref();
+    }catch(e){ return { ok:false, error:'Could not start external browser: '+e.message }; }
+    const nowIso=new Date().toISOString();
+    saveAccounts(loadAccounts().map(a=>a.id===account.id?{...a,lastOpenedAt:nowIso,openHistory:appendOpenHistory(a.openHistory,nowIso)}:a));
+    logActivity('Account opened (external browser)', account.name);
+    broadcast();
+    return { ok:true, external:true };
+  }
   const existing = accountWindows.get(account.id);
   if(existing && !existing.isDestroyed()){ existing.focus(); return { ok: true, focused: true }; }
   // Separate partition per account = separate cookies / localStorage / cache / login session
@@ -220,6 +245,7 @@ async function openAccount(account){
       backgroundThrottling: loadSettings().pro.memorySaver || loadSettings().pro.cpuLimitPercent<100 }
   });
   win.setMenuBarVisibility(false);
+  try{ win.webContents.setZoomFactor(cleanWindowTheme(loadSettings().windowTheme).zoom/100); }catch{}
   const ua = effectiveUa(fp);
   if(ua) win.webContents.setUserAgent(ua); // real UA for this profile
   lastActiveAt.set(account.id, Date.now());
@@ -443,8 +469,27 @@ ipcMain.handle('app:openExternal', (_e, url) => {
   return { ok:false, error:'Invalid link' };
 });
 ipcMain.handle('settings:get', () => loadSettings());
+// v1.5.3 Window & Glass Theme: zoom applies to main + open account windows
+function applyZoom(){
+  const z=cleanWindowTheme(loadSettings().windowTheme).zoom/100;
+  try{ if(mainWindow&&!mainWindow.isDestroyed()) mainWindow.webContents.setZoomFactor(z); }catch{}
+  for(const w of accountWindows.values()) try{ if(w&&!w.isDestroyed()) w.webContents.setZoomFactor(z); }catch{}
+}
 ipcMain.handle('settings:set', (_e, patch) => { const v=saveSettings({ ...loadSettings(), ...(patch||{}) });
-  ipcMain.emit('settings:refreshChanged'); applyTray(); applyStartWithWindows(v); try{startApi();}catch{} return v; });
+  ipcMain.emit('settings:refreshChanged'); applyTray(); applyStartWithWindows(v); applyZoom(); try{startApi();}catch{} return v; });
+// v1.5.3 Browser Choice: browse for chrome.exe + report the active path
+ipcMain.handle('browser:browse', async()=>{
+  const r=await dialog.showOpenDialog(mainWindow,{ title:'Choose browser executable (chrome.exe)',
+    properties:['openFile'], filters:[{name:'Browser executable',extensions:['exe','app','*']}] });
+  if(r.canceled||!r.filePaths[0]) return {ok:false,canceled:true};
+  return {ok:true,path:r.filePaths[0]};
+});
+ipcMain.handle('browser:activePath', (_e,choice)=>{
+  const c=cleanBrowserChoice(choice||loadSettings().browserChoice);
+  if(c.mode==='builtin') return {ok:true,mode:c.mode,path:'',label:'Built-in MuseDix browser'};
+  const p=resolveBrowserPath(c, process.platform, process.env, x=>fs.existsSync(x));
+  return {ok:true,mode:c.mode,path:p,label:p||'Not found — check the path or use Browse'};
+});
 ipcMain.handle('license:status', () => licenseStatus());
 ipcMain.handle('license:activate', (_e, key) => {
   if(!validateLicenseKey(key)) return { ok:false, error:'Invalid license key' };
@@ -1007,6 +1052,28 @@ ipcMain.handle('pro:bulkOpen',async(_e,group)=>{
 ipcMain.handle('pro:bulkClose',()=>{
   let n=0; for(const w of [...accountWindows.values()]) if(!w.isDestroyed()){w.close();n++;}
   logActivity('Bulk close',n+' windows'); return {ok:true,closed:n};
+});
+// v1.5.3 Open Together: open the first N closed accounts one by one with a
+// stagger delay. Window opening only — login stays manual, on muse.ai.
+let openTogetherRunning=false;
+ipcMain.handle('accounts:openTogether',async(_e,input)=>{
+  if(openTogetherRunning) return {ok:false,error:'Open Together is already running'};
+  const cfg=cleanOpenTogether(input);
+  saveSettings({ ...loadSettings(), openTogether:cfg });
+  const openIds=[...accountWindows.entries()].filter(([,w])=>w&&!w.isDestroyed()).map(([id])=>id);
+  const targets=pickClosedAccounts(loadAccounts(), openIds, cfg.count);
+  if(!targets.length) return {ok:true,opened:0,names:[],note:'No closed accounts to open'};
+  openTogetherRunning=true;
+  const names=[];
+  try{
+    for(let i=0;i<targets.length;i++){
+      if(i>0 && cfg.delaySeconds>0) await new Promise(r=>setTimeout(r,cfg.delaySeconds*1000));
+      await openAccount(targets[i]).catch(()=>{});
+      names.push(targets[i].name);
+    }
+  } finally { openTogetherRunning=false; }
+  logActivity('Open Together',names.length+' accounts, '+cfg.delaySeconds+'s stagger');
+  return {ok:true,opened:names.length,names,delaySeconds:cfg.delaySeconds};
 });
 ipcMain.handle('pro:tabRestore',async()=>{
   const st=readSessionState(); const ids=(st&&st.openIds)||[];

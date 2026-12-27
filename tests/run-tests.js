@@ -340,7 +340,7 @@ const app152=fs152.readFileSync(path152.join(__dirname,'..','renderer','app.js')
 assert.ok(html152.includes('id="settingsModal" class="modal settings-full hidden"')); // full-screen, not narrow modal
 assert.ok(html152.includes('class="modal-card settings-card"'));
 assert.ok(html152.includes('class="settings-grid"')); // multi-column grid
-assert.strictEqual((html152.match(/settings-box/g)||[]).length,9); // all 9 sections as grid cards
+assert.strictEqual((html152.match(/settings-box/g)||[]).length,11); // 9 sections + Window Theme + Browser Choice
 assert.ok(html152.includes('id="settingsSaveTop"')&&html152.includes('id="settingsCloseTop"')); // header actions
 assert.ok(css152.includes('.settings-card{width:100vw')); // fills whole window width
 assert.ok(css152.includes('height:100dvh')); // fills whole window height
@@ -350,4 +350,39 @@ assert.ok(app152.includes("$('settingsCloseTop').onclick")); // header close wir
 assert.ok(app152.includes("$('settingsSaveTop').onclick")); // header save wired
 for(const id of ['setTheme','licenseKey','backupExport','setSuggest','restoreCreate','setAccent','pinSet','driveSyncNow','settingsSave','settingsClose'])
   assert.ok(html152.includes('id="'+id+'"'),'settings id kept: '+id); // no control lost in the move
-console.log('All tests passed (200/200)');
+// ---- v1.5.3 Open Together ----
+const { cleanOpenTogether, pickClosedAccounts }=require('../lib/openTogether');
+assert.deepStrictEqual(cleanOpenTogether({}),{count:3,delaySeconds:5}); // defaults 3 + 5s
+assert.deepStrictEqual(cleanOpenTogether({count:0,delaySeconds:-2}),{count:1,delaySeconds:0}); // clamped low
+assert.deepStrictEqual(cleanOpenTogether({count:99,delaySeconds:999}),{count:20,delaySeconds:60}); // clamped high
+assert.deepStrictEqual(cleanOpenTogether({count:'x',delaySeconds:'y'}),{count:3,delaySeconds:5}); // junk = defaults
+const otAcc=[{id:'a'},{id:'b'},{id:'c'},{id:'d'}];
+assert.deepStrictEqual(pickClosedAccounts(otAcc,['b'],3).map(x=>x.id),['a','c','d']); // skips already open
+assert.deepStrictEqual(pickClosedAccounts(otAcc,[],2).map(x=>x.id),['a','b']); // first N closed
+assert.deepStrictEqual(pickClosedAccounts(otAcc,['a','b','c','d'],3),[]); // all open = none
+assert.deepStrictEqual(cs15({openTogether:{count:3,delaySeconds:5}}).openTogether,{count:3,delaySeconds:5}); // remembered in settings
+assert.deepStrictEqual(cs15({}).openTogether,{count:3,delaySeconds:5});
+assert.ok(html152.includes('id="otBtn"')&&html152.includes('id="otCount"')&&html152.includes('id="otDelay"')); // panel present
+assert.ok(app152.includes('window.musedix.openTogether')); // button wired
+// ---- v1.5.3 Window & Glass Theme + Browser Choice ----
+const wt=require('../lib/windowTheme');
+assert.deepStrictEqual(wt.cleanWindowTheme({}),{zoom:100,glass:'graphite',accentColor:'blue'});
+assert.deepStrictEqual(wt.cleanWindowTheme({zoom:999,glass:'liquid',accentColor:'rose'}),{zoom:200,glass:'liquid',accentColor:'rose'});
+assert.deepStrictEqual(wt.cleanWindowTheme({zoom:10,glass:'bogus',accentColor:'bogus'}),{zoom:50,glass:'graphite',accentColor:'blue'});
+assert.strictEqual(wt.GLASS_STYLES.length,4);
+assert.strictEqual(Object.keys(wt.ACCENT_COLORS).length,5);
+assert.deepStrictEqual(cs15({windowTheme:{zoom:120,glass:'warm-stone',accentColor:'orange'}}).windowTheme,{zoom:120,glass:'warm-stone',accentColor:'orange'});
+assert.deepStrictEqual(wt.cleanBrowserChoice({}),{mode:'builtin',customPath:''});
+assert.deepStrictEqual(wt.cleanBrowserChoice({mode:'chrome'}),{mode:'chrome',customPath:''});
+assert.strictEqual(wt.cleanBrowserChoice({mode:'bogus'}).mode,'builtin');
+assert.strictEqual(wt.resolveBrowserPath({mode:'builtin'},'win32',{},()=>true),'');
+assert.strictEqual(wt.resolveBrowserPath({mode:'custom',customPath:'C:\\x\\chrome.exe'},'win32',{},p=>p==='C:\\x\\chrome.exe'),'C:\\x\\chrome.exe');
+assert.strictEqual(wt.resolveBrowserPath({mode:'custom',customPath:'C:\\no.exe'},'win32',{},()=>false),'');
+assert.ok(wt.resolveBrowserPath({mode:'chrome'},'win32',{ProgramFiles:'C:\\Program Files'},p=>p.includes('Google\\Chrome')).includes('chrome.exe'));
+assert.deepStrictEqual(wt.externalBrowserArgs('C:\\prof\\a1','https://muse.ai'),
+  ['--user-data-dir=C:\\prof\\a1','--no-first-run','--no-default-browser-check','https://muse.ai']);
+assert.deepStrictEqual(cs15({browserChoice:{mode:'ungoogled'}}).browserChoice,{mode:'ungoogled',customPath:''});
+for(const id of ['zoomMinus','zoomPlus','zoomApply','zoomVal','glassRow','accentRow','bcMode','bcPath','bcBrowse','bcSave','bcActive'])
+  assert.ok(html152.includes('id="'+id+'"'),'v153 id: '+id);
+assert.ok(html152.includes('built-in session does not carry over')); // honest note in UI
+console.log('All tests passed (228/228)');
