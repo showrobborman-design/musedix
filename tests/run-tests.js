@@ -440,9 +440,14 @@ assert.ok(app152.includes('restartApp')&&app152.includes('update itself automati
   fs155.writeFileSync(path155.join(stage,'accounts.json'),'EVIL');
   fs155.writeFileSync(path155.join(stage,'node_modules','x','index.js'),'JUNK');
   const zipPath=path155.join(tmp,'MuseDix-1.5.5.zip');
-  require('child_process').execFileSync('python3',['-c',
-    "import zipfile,os,sys;z=zipfile.ZipFile(sys.argv[1],'w');[z.write(os.path.join(r,f),os.path.relpath(os.path.join(r,f),sys.argv[2])) for r,d,fs in os.walk(sys.argv[2]) for f in fs];z.close()",
-    zipPath,path155.join(tmp,'stage')]);
+  if(process.platform==='win32'){
+    require('child_process').execFileSync('powershell',['-NoProfile','-Command',
+      "Compress-Archive -Path '"+path155.join(tmp,'stage','*')+"' -DestinationPath '"+zipPath+"' -Force"]);
+  }else{
+    require('child_process').execFileSync('python3',['-c',
+      "import zipfile,os,sys;z=zipfile.ZipFile(sys.argv[1],'w');[z.write(os.path.join(r,f),os.path.relpath(os.path.join(r,f),sys.argv[2])) for r,d,fs in os.walk(sys.argv[2]) for f in fs];z.close()",
+      zipPath,path155.join(tmp,'stage')]);
+  }
   const r=await ua.applyZipUpdate(zipPath,appDir,userData);
   assert.strictEqual(r.ok,true,'apply ok: '+JSON.stringify(r));
   assert.strictEqual(r.version,'1.5.5');
