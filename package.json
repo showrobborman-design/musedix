@@ -21,9 +21,8 @@
     },
     "nsis": {
       "oneClick": true,
-      "allowToChangeInstallationDirectory": true,
-      "artifactName": "MuseDix-Setup-${version}.exe",
-      "perMachine": false
+      "perMachine": false,
+      "artifactName": "MuseDix-Setup-${version}.exe"
     },
     "publish": [
       {

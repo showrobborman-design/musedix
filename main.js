@@ -959,6 +959,14 @@ async function pcloudUpload(enc){
   const meta=Array.isArray(j.metadata)?j.metadata[0]:j.metadata;
   return { fileId:meta&&meta.fileid };
 }
+async function pcloudBackupExists(){
+  // Single fixed folder + file: check first, reuse forever, never duplicate.
+  try{
+    const j=await pcloudApi('listfolder', { path:'/'+PCLOUD_FOLDER_NAME });
+    const contents=(j.metadata&&j.metadata.contents)||[];
+    return contents.some(f=>!f.isfolder && f.name===PCLOUD_FILE_NAME);
+  }catch{ return false; }
+}
 async function pcloudDownload(){
   const j=await pcloudApi('getfilelink', { path:'/'+PCLOUD_FOLDER_NAME+'/'+PCLOUD_FILE_NAME });
   const res=await fetch(pcloudDownloadUrl(j));
@@ -1013,15 +1021,17 @@ ipcMain.handle('pcloud:login', async (_e,input)=>{
   if(!pw) return { ...r, autoSync:'needs-sync-password',
     note:'Logged in to pCloud. Enter a sync password above, save it, then Sync Now — or Restore if a backup already exists.' };
   try{
-    const { file }=await pcloudDownload();
-    const restored=await restoreEncryptedSync(file, pw, 'merge');
-    markSynced('pCloud');
-    return { ...r, autoSync:'restored', ...restored };
-  }catch(e){
-    if(/not exist|no such|2002|2010|download link/i.test(e.message||'')){
-      try{ const up=await pcloudSyncNow(pw); return { ...r, autoSync:'uploaded', count:up.count }; }
-      catch(e2){ return { ...r, autoSync:'failed', error:e2.message }; }
+    if(await pcloudBackupExists()){
+      const { file }=await pcloudDownload();
+      const restored=await restoreEncryptedSync(file, pw, 'merge');
+      markSynced('pCloud');
+      return { ...r, autoSync:'restored', ...restored };
     }
+    // No folder/backup yet: upload creates the MuseDix folder once
+    // (createfolderifnotexists) and the single sync file inside it.
+    const up=await pcloudSyncNow(pw);
+    return { ...r, autoSync:'uploaded', count:up.count };
+  }catch(e){
     return { ...r, autoSync:'failed', error:e.message };
   }
 });
