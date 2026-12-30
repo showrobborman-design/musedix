@@ -493,4 +493,40 @@ assert.ok(app152.includes('restartApp')&&app152.includes('update itself automati
   console.log('pCloud sync tests passed (email+password only, no OAuth)');
 }
 
+// v1.6.9: microphone/camera permission policy for profile windows (calls)
+{
+  const { permissionAllowed, applyProfilePermissions } = require('../lib/permissions');
+  // getUserMedia permissions granted on https profile pages
+  for(const p of ['media','microphone','camera','audioCapture','videoCapture','display-capture'])
+    assert.strictEqual(permissionAllowed(p,'https://muse.ai'), true, p+' allowed on https');
+  // media not granted to insecure origins
+  assert.strictEqual(permissionAllowed('media','http://example.com'), false, 'media denied on http');
+  assert.strictEqual(permissionAllowed('media','not a url'), false, 'media denied on junk origin');
+  // geolocation only with fingerprint opt-in (unchanged behavior)
+  assert.strictEqual(permissionAllowed('geolocation','https://muse.ai',{geoAllowed:true}), true);
+  assert.strictEqual(permissionAllowed('geolocation','https://muse.ai',{}), false);
+  assert.strictEqual(permissionAllowed('geolocation','https://muse.ai'), false);
+  // everything else stays denied as before
+  for(const p of ['notifications','midi','midiSysex','pointerLock','openExternal','clipboard-sanitized-write','unknown'])
+    assert.strictEqual(permissionAllowed(p,'https://muse.ai',{geoAllowed:true}), false, p+' denied');
+  // handler wiring: request + check + device handlers all consult the policy
+  const fakeSes = { handlers:{},
+    setPermissionRequestHandler(fn){ this.handlers.request=fn; },
+    setPermissionCheckHandler(fn){ this.handlers.check=fn; },
+    setDevicePermissionHandler(fn){ this.handlers.device=fn; } };
+  applyProfilePermissions(fakeSes, { geoAllowed:false });
+  let granted=null;
+  fakeSes.handlers.request(null,'media',v=>{granted=v;},{requestingUrl:'https://muse.ai/chat',mediaTypes:['audio']});
+  assert.strictEqual(granted,true,'media request (mic) granted');
+  fakeSes.handlers.request(null,'media',v=>{granted=v;},{requestingUrl:'https://muse.ai/chat',mediaTypes:['audio','video']});
+  assert.strictEqual(granted,true,'media request (mic+camera) granted');
+  fakeSes.handlers.request(null,'notifications',v=>{granted=v;},{requestingUrl:'https://muse.ai/'});
+  assert.strictEqual(granted,false,'notifications request denied');
+  assert.strictEqual(fakeSes.handlers.check(null,'media','https://muse.ai',{}),true,'media check granted');
+  assert.strictEqual(fakeSes.handlers.check(null,'microphone','https://muse.ai',{}),true,'microphone check granted');
+  assert.strictEqual(fakeSes.handlers.device({deviceType:'audio',origin:'https://muse.ai'}),true,'audio device granted');
+  assert.strictEqual(fakeSes.handlers.device({deviceType:'usb',origin:'https://muse.ai'}),false,'usb device denied');
+  console.log('v1.6.9 microphone/camera permission tests passed');
+}
+
 console.log('All tests passed');

@@ -1,8 +1,8 @@
 {
-  "version": "1.6.8",
-  "url": "https://github.com/showrobborman-design/musedix/releases/download/v1.6.8/MuseDix-Setup-1.6.8.exe",
-  "downloadUrl": "https://github.com/showrobborman-design/musedix/releases/download/v1.6.8/MuseDix-Setup-1.6.8.exe",
+  "version": "1.6.9",
+  "url": "https://github.com/showrobborman-design/musedix/releases/download/v1.6.9/MuseDix-Setup-1.6.9.exe",
+  "downloadUrl": "https://github.com/showrobborman-design/musedix/releases/download/v1.6.9/MuseDix-Setup-1.6.9.exe",
   "zip_url": "https://github.com/showrobborman-design/musedix/archive/refs/heads/main.zip",
-  "fileName": "MuseDix-Setup-1.6.8.exe",
-  "notes": "MuseDix v1.6.8 - profiles no longer open by themselves when MuseDix starts (auto-open + crash-recovery reopen are OFF by default, existing installs migrated OFF once; manual Open/Open Together unchanged). Updates now install silently in place, no installer wizard. pCloud email+password login and Google Drive kept."
+  "fileName": "MuseDix-Setup-1.6.9.exe",
+  "notes": "MuseDix v1.6.9 - microphone and camera now work in profile windows, so voice/video calls can use your mic (permission handler was denying media). Profiles still do not open by themselves on startup, updates install silently in place, pCloud email+password login and Google Drive kept."
 }

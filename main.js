@@ -25,6 +25,7 @@ const { cleanOpenTogether, pickClosedAccounts } = require('./lib/openTogether');
 const { applyZipUpdate } = require('./lib/updateApply');
 const { cleanWindowTheme, cleanBrowserChoice, resolveBrowserPath, externalBrowserArgs } = require('./lib/windowTheme');
 const { PCLOUD_FILE_NAME, PCLOUD_FOLDER_NAME, pcloudApiUrl, pcloudResult, pcloudDownloadUrl } = require('./lib/pcloud');
+const { applyProfilePermissions } = require('./lib/permissions');
 const { spawn } = require('child_process');
 const lastActiveAt = new Map(); // accountId -> ms (idle close / memory saver)
 let lastMainActiveAt = Date.now();
@@ -211,8 +212,9 @@ async function openAccount(account){
   const ses = session.fromPartition(account.partition);
   await applyProxy(ses, effectiveProxy(account, loadSettings().deadProxyAutoDisable)); // dead proxy auto-disabled -> Direct
   const fp = cleanFingerprint(account.fingerprint);
-  ses.setPermissionRequestHandler((_wc, perm, cb) => cb(
-    perm==='geolocation' && fp.enabled && fp.geoLat!=null ? true : false)); // clipboard/camera/etc denied
+  // v1.6.9: microphone/camera allowed so calls work in profile windows
+  // (was: everything except spoofed geolocation denied -> no mic access).
+  applyProfilePermissions(ses, { geoAllowed: !!(fp.enabled && fp.geoLat!=null) });
   // Language spoof: real Accept-Language header for this profile
   if(fp.enabled && fp.language){
     ses.webRequest.onBeforeSendHeaders((details, cb2) => {
