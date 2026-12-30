@@ -303,7 +303,7 @@
     <div class="proxy-box settings-box settings-wide">
       <b>☁ Backup / Sync — pCloud &amp; Google Drive</b>
       <p id="syncState" class="send-result"></p>
-      <label>Sync password (encrypts profiles + login cookies)<input id="syncPassword" type="password" autocomplete="new-password" placeholder="At least 6 characters — remember it"></label>
+      <label>Backup password (you choose it — it locks your backup)<input id="syncPassword" type="password" autocomplete="new-password" placeholder="Make a password, at least 6 characters — remember it"></label>
       <div class="proxy-test"><button type="button" id="syncSavePw" class="ghost">Save Password for Auto Backup</button></div>
       <label>Google OAuth Client ID<input id="driveClientId" autocomplete="off" placeholder="xxxx.apps.googleusercontent.com"></label>
       <label>Google OAuth Client Secret<input id="driveClientSecret" type="password" autocomplete="off"></label>
@@ -313,10 +313,11 @@
       <button type="button" id="driveRestore" class="ghost">Restore from Drive</button></div>
       <label>pCloud email<input id="pcloudEmail" type="email" autocomplete="username" placeholder="you@example.com"></label>
       <label>pCloud password<input id="pcloudPassword" type="password" autocomplete="current-password" placeholder="Your pCloud password — sent only to pCloud"></label>
-      <label>pCloud verification code (only if pCloud asks)<input id="pcloudCode" autocomplete="one-time-code" placeholder="6-digit code"></label>
+      <label>pCloud code (only if pCloud sends you a code)<input id="pcloudCode" autocomplete="one-time-code" placeholder="Code from your email or authenticator app"></label>
+      <small class="proxy-note" id="pcloudCodeHint" style="display:none;color:#ffb020">📩 pCloud sent you a code — check your email or authenticator app, type the code in the box above, then click Log in again. Your email and password stay filled.</small>
       <label>pCloud region<select id="pcloudRegion"><option value="auto">Auto</option><option value="us">United States</option><option value="eu">Europe</option></select></label>
       <div class="proxy-test"><button type="button" id="pcloudLogin" class="add-btn">Log in to pCloud &amp; Sync</button></div>
-      <small class="proxy-note">Log in with your pCloud email + password. If a MuseDix backup already exists on pCloud it loads automatically; if not, your current profiles upload. Fill the sync password above first — it encrypts the backup. Your pCloud password is never stored in MuseDix.</small>
+      <small class="proxy-note">Easy steps: 1) Fill the Backup password at the top and click Save. 2) Type your pCloud email and password. 3) Click Log in to pCloud &amp; Sync. If pCloud sends a code to your email, type that code above and click Log in again. Old backup loads automatically; if there is no backup, your accounts upload. Your pCloud password is never stored in MuseDix.</small>
       <div class="proxy-test"><button type="button" id="pcloudDisconnect" class="ghost">Disconnect pCloud</button></div>
       <div class="proxy-test"><button type="button" id="pcloudSyncNow" class="add-btn">☁ Sync Now to pCloud</button>
       <button type="button" id="pcloudRestore" class="ghost">Restore from pCloud</button></div>

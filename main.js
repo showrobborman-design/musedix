@@ -1006,7 +1006,7 @@ async function pcloudLogin(email, password, code, region){
     // Wrong-region accounts fail on the first host; try the other once.
     // A 2FA rejection is reported back so the UI can ask for the code.
     if(/two|2fa|code|verification/i.test(lastError))
-      return { ok:false, needsCode:true, error:'pCloud asked for a verification code — enter the code and log in again. If it still fails, use Choose pCloud Folder below.' };
+      return { ok:false, needsCode:true, error:'pCloud sent a verification code to your email (or authenticator app) — type the code in the pCloud code box and click Log in again. Your email and password stay filled.' };
   }
   return { ok:false, error:'pCloud login failed: '+lastError };
 }

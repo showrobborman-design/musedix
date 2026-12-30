@@ -1,8 +1,8 @@
 {
-  "version": "1.6.5",
-  "url": "https://github.com/showrobborman-design/musedix/releases/download/v1.6.5/MuseDix-Setup-1.6.5.exe",
-  "downloadUrl": "https://github.com/showrobborman-design/musedix/releases/download/v1.6.5/MuseDix-Setup-1.6.5.exe",
+  "version": "1.6.6",
+  "url": "https://github.com/showrobborman-design/musedix/releases/download/v1.6.6/MuseDix-Setup-1.6.6.exe",
+  "downloadUrl": "https://github.com/showrobborman-design/musedix/releases/download/v1.6.6/MuseDix-Setup-1.6.6.exe",
   "zip_url": "https://github.com/showrobborman-design/musedix/archive/refs/heads/main.zip",
-  "fileName": "MuseDix-Setup-1.6.5.exe",
-  "notes": "MuseDix v1.6.5 - pCloud fix: removed broken Connect pCloud OAuth button (Invalid client_id). Use Log in to pCloud & Sync with email+password; backup folder created once, existing backup auto-loads. Google Drive kept."
+  "fileName": "MuseDix-Setup-1.6.6.exe",
+  "notes": "MuseDix v1.6.6 - pCloud fix: removed broken Connect pCloud / Client ID section (Invalid client_id). Log in with pCloud email+password only; if pCloud sends a code to your email, type it and log in again (password stays filled). Clear Backup password label. Google Drive kept."
 }

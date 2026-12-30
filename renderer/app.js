@@ -724,14 +724,18 @@ $('pcloudLogin').onclick=async()=>{
     code:$('pcloudCode').value.trim(),region:$('pcloudRegion').value,syncPassword:syncPw()})
     .catch(e=>({ok:false,error:e.message}));
   $('pcloudLogin').textContent='Log in to pCloud & Sync';
-  $('pcloudPassword').value=''; $('pcloudCode').value='';
-  if(r&&r.ok){
+  if(r&&r.ok){ $('pcloudPassword').value=''; $('pcloudCode').value=''; $('pcloudCodeHint').style.display='none'; }
     const msg=r.autoSync==='restored'?('☁ pCloud backup loaded: '+r.restored+' account(s), '+r.cookieCount+' login cookies')
       :r.autoSync==='uploaded'?('☁ Logged in — backup uploaded to pCloud ('+r.count+' account(s))')
       :r.autoSync==='needs-sync-password'?('✅ Logged in to pCloud — '+r.note)
       :('✅ Logged in to pCloud'+(r.error?' — auto sync: '+r.error:''));
     toast(msg); refreshSyncState();
     if(r.restored!=null) window.musedix.list().then(l=>{accounts=l;render();});
+  } else if(r&&r.needsCode){
+    // Keep email+password filled so he only types the code and clicks again.
+    $('pcloudCodeHint').style.display='block'; $('pcloudCode').focus();
+    toast('📩 pCloud sent a code — check your email / authenticator app, type the code, then click Log in again');
+    refreshSyncState();
   } else syncToast(r,'');
 };
 $('pcloudDisconnect').onclick=async()=>{ await window.musedix.pcloudDisconnect(); syncToast({ok:true},'pCloud disconnected'); };
