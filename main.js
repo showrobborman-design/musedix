@@ -985,30 +985,45 @@ async function pcloudSyncNow(password){
 // auth token is kept, encrypted on this PC.
 async function pcloudLogin(email, password, code, region){
   const hosts = region==='eu' ? ['eapi.pcloud.com'] : region==='us' ? ['api.pcloud.com'] : ['api.pcloud.com','eapi.pcloud.com'];
-  let lastError='pCloud login failed';
-  for(const host of hosts){
-    const body=new URLSearchParams({ getauth:'1', logout:'1', username:email, password,
-      device:'MuseDix', authexpire:String(365*24*3600), authinactiveexpire:String(90*24*3600) });
+  const errors=[];
+  const tryLogin=async(host, extra)=>{
+    const body=new URLSearchParams({ getauth:'1', logout:'1', username:email,
+      device:'MuseDix', authexpire:String(365*24*3600), authinactiveexpire:String(90*24*3600), ...extra });
     if(code) body.set('code', code);
-    let j=null;
+    const res=await fetch('https://'+host+'/userinfo', { method:'POST', body });
+    return await res.json().catch(()=>null);
+  };
+  for(const host of hosts){
+    // 1) plain username/password over HTTPS (documented), 2) digest fallback
+    // (getdigest + passworddigest) in case the region rejects plain password.
+    const attempts=[{ password }];
     try{
-      const res=await fetch('https://'+host+'/userinfo', { method:'POST', body });
-      j=await res.json().catch(()=>null);
-    }catch(e){ lastError=(e&&e.message)||lastError; continue; }
-    if(j && j.result===0 && j.auth){
-      const d=loadDrive();
-      d.pcloudToken=protectSecret(j.auth); d.pcloudHost=host; d.pcloudAuthKind='session';
-      d.pcloudEmail=email; d.pcloudUid=j.userid?String(j.userid):'';
-      saveDrive(d);
-      return { ok:true, pcloudConnected:true, email };
+      const dg=await (await fetch('https://'+host+'/getdigest',{method:'POST'})).json().catch(()=>null);
+      if(dg && dg.result===0 && dg.digest){
+        const sha1=s=>crypto.createHash('sha1').update(s).digest('hex');
+        attempts.push({ digest:dg.digest, passworddigest:sha1(password+sha1(email.toLowerCase())+dg.digest) });
+      }
+    }catch{}
+    for(const extra of attempts){
+      let j=null;
+      try{ j=await tryLogin(host, extra); }
+      catch(e){ errors.push(host+': '+((e&&e.message)||'network error')); continue; }
+      if(j && j.result===0 && j.auth){
+        const d=loadDrive();
+        d.pcloudToken=protectSecret(j.auth); d.pcloudHost=host; d.pcloudAuthKind='session';
+        d.pcloudEmail=email; d.pcloudUid=j.userid?String(j.userid):'';
+        saveDrive(d);
+        return { ok:true, pcloudConnected:true, email };
+      }
+      const codeNum=j&&j.result, msg=(j&&(j.error||j.errormessage))||'unknown error';
+      // Real pCloud 2FA is ONLY result 2297. Never guess from error text.
+      if(codeNum===2297)
+        return { ok:false, needsCode:true, error:'pCloud says this account has 2-step verification (error 2297: '+msg+'). Type the code from your authenticator app / SMS in the pCloud code box and click Log in again. Your email and password stay filled.' };
+      errors.push(host+' error '+codeNum+': '+msg);
+      if(codeNum===4000) break; // too many tries, stop hammering
     }
-    lastError=(j&&(j.error||j.errormessage))||lastError;
-    // Wrong-region accounts fail on the first host; try the other once.
-    // A 2FA rejection is reported back so the UI can ask for the code.
-    if(/two|2fa|code|verification/i.test(lastError))
-      return { ok:false, needsCode:true, error:'pCloud sent a verification code to your email (or authenticator app) — type the code in the pCloud code box and click Log in again. Your email and password stay filled.' };
   }
-  return { ok:false, error:'pCloud login failed: '+lastError };
+  return { ok:false, error:'pCloud login failed — '+errors.join(' | ')+'. Check your pCloud email and password, then try again.' };
 }
 ipcMain.handle('pcloud:login', async (_e,input)=>{
   const email=String((input&&input.email)||'').trim();
