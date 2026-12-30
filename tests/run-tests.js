@@ -549,4 +549,20 @@ assert.ok(app152.includes('restartApp')&&app152.includes('update itself automati
   console.log('v1.6.10 silent update tests passed');
 }
 
+// v1.6.12: profile auto-save + top Save + click-outside close + pCloud no-code folder primary
+{
+  const fs=require('fs'),path=require('path');
+  const html=fs.readFileSync(path.join(__dirname,'..','renderer','index.html'),'utf8');
+  const app=fs.readFileSync(path.join(__dirname,'..','renderer','app.js'),'utf8');
+  assert.ok(html.includes('id="saveBtnTop"'),'Save button at top of profile box');
+  assert.ok(html.includes('id="fAutoSave" checked'),'Auto-save option ON by default');
+  assert.ok(html.indexOf('saveBtnTop')<html.indexOf('id="fName"'),'top Save is above the fields (no scrolling)');
+  assert.ok(app.includes('scheduleAutoSave'),'typing auto-saves (debounced)');
+  assert.ok(app.includes("e.target===$('modal')"),'click outside closes profile box');
+  assert.ok(app.includes('saveQueue'),'auto-saves serialized (no duplicate profile)');
+  assert.ok(html.includes('pcloudChooseFolderTop'),'pCloud folder (no code) is primary big button');
+  assert.ok(html.indexOf('pcloudChooseFolderTop')<html.indexOf('id="pcloudEmail"'),'no-code folder path shown before email login');
+  assert.ok(html.includes('pcloudOpenSecurity'),'guide button to turn OFF 2-step');
+  console.log('v1.6.12 auto-save + pCloud no-code tests passed');
+}
 console.log('All tests passed');

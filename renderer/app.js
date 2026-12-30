@@ -259,7 +259,7 @@ function render(){
 }
 function renderColors(){
   $('colors').innerHTML = COLORS.map(c=>`<button type="button" class="swatch ${c===selectedColor?'sel':''}" data-color="${c}" style="background:${c}" aria-label="Color"></button>`).join('');
-  document.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>{selectedColor=b.dataset.color;renderColors();});
+  document.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>{selectedColor=b.dataset.color;renderColors();scheduleAutoSave();});
 }
 function openModal(acc){
   editingId = acc ? acc.id : null;
@@ -294,14 +294,14 @@ function openModal(acc){
   $('fBookmarks').value=((acc&&acc.bookmarks)||[]).map(b=>b.title+' | '+b.url).join('\n');
   $('fSharedWith').value=((acc&&acc.sharedWith)||[]).join(', ');
   $('fProxyChain').value=((acc&&acc.proxyChain)||[]).map(x=>x.host+':'+x.port).join('\n');
-  renderColors();
+  renderColors(); setAutoSaveState('');
   $('modal').classList.remove('hidden');
   setTimeout(()=>$('fName').focus(),50);
 }
 $('addBtn').onclick = () => openModal(null);
-$('cancelBtn').onclick = () => $('modal').classList.add('hidden');
-$('saveBtn').onclick = async () => {
-  const input = { name:$('fName').value, note:$('fNote').value, tag:$('fTag').value, url:$('fUrl').value, color:selectedColor, group:$('fGroup').value, autoOpen:$('fAutoOpen').checked, pinned:$('fPinned').checked,
+$('cancelBtn').onclick = () => closeModal();
+function collectProfile(){
+  return { name:$('fName').value, note:$('fNote').value, tag:$('fTag').value, url:$('fUrl').value, color:selectedColor, group:$('fGroup').value, autoOpen:$('fAutoOpen').checked, pinned:$('fPinned').checked,
     proxy:{ type:$('fProxyType').value, host:$('fProxyHost').value, port:$('fProxyPort').value, username:$('fProxyUser').value, password:$('fProxyPass').value },
     fingerprint:{ enabled:$('fFpEnabled').checked, profileName:$('fFpName').value, deviceName:$('fFpDevice').value,
       uaPreset:$('fFpUa').value, browserVersion:$('fFpBrowserVer').value, timezone:$('fFpTz').value,
@@ -313,13 +313,42 @@ $('saveBtn').onclick = async () => {
     bookmarks:$('fBookmarks').value.split(/\r?\n/).map(l=>{const p=l.split('|');return p.length>1?{title:p[0].trim(),url:p.slice(1).join('|').trim()}:{title:l.trim(),url:l.trim()};}).filter(b=>b.url),
     sharedWith:$('fSharedWith').value.split(',').map(x=>x.trim()).filter(Boolean),
     proxyChain:$('fProxyChain').value.split(/\r?\n/).map(l=>{const m=l.trim().match(/^([\w.-]+):(\d+)$/);return m?{type:'http',host:m[1],port:Number(m[2])}:null;}).filter(Boolean) };
-  if(!input.name.trim()){ toast('Please enter an account name first'); $('fName').focus(); return; }
-  try{
-    if(editingId){ accounts = await window.musedix.update(editingId, input); toast('✅ Saved'); }
-    else { await window.musedix.add(input); accounts = await window.musedix.list(); toast('✅ New account added'); }
-    $('modal').classList.add('hidden'); render();
-  }catch(e){ toast('Something went wrong: '+(e.message||e)); }
-};
+}
+let saveQueue=Promise.resolve(), autoSaveTimer=null;
+function setAutoSaveState(t){ const el=$('autoSaveState'); if(el) el.textContent=t; }
+function saveProfile(close){
+  const run=async()=>{
+    const input=collectProfile();
+    if(!input.name.trim()){ if(close){ toast('Please enter an account name first'); $('fName').focus(); } else setAutoSaveState('Type a name to auto-save'); return false; }
+    try{
+      if(editingId){ accounts = await window.musedix.update(editingId, input); }
+      else { const created=await window.musedix.add(input); accounts = await window.musedix.list();
+        const mine=(created&&created.id)?created:accounts[accounts.length-1];
+        if(mine&&mine.id){ editingId=mine.id; $('modalTitle').textContent='Edit Account'; } }
+      render(); setAutoSaveState('✅ Auto-saved '+new Date().toLocaleTimeString());
+      if(close){ $('modal').classList.add('hidden'); toast('✅ Saved'); }
+      return true;
+    }catch(e){ setAutoSaveState('❌ Save failed'); if(close) toast('Something went wrong: '+(e.message||e)); return false; }
+  };
+  saveQueue=saveQueue.then(run,run); return saveQueue;
+}
+function scheduleAutoSave(){
+  if(!$('fAutoSave').checked) return;
+  setAutoSaveState('Saving…');
+  clearTimeout(autoSaveTimer); autoSaveTimer=setTimeout(()=>saveProfile(false),600);
+}
+async function closeModal(){
+  clearTimeout(autoSaveTimer);
+  if($('fAutoSave').checked && $('fName').value.trim()) await saveProfile(false);
+  $('modal').classList.add('hidden'); render();
+}
+// v1.6.12 auto-save: any typing/change inside profile box saves itself
+document.querySelector('#modal .modal-card').addEventListener('input',e=>{ if(e.target.id!=='fAutoSave') scheduleAutoSave(); });
+document.querySelector('#modal .modal-card').addEventListener('change',e=>{ if(e.target.id!=='fAutoSave') scheduleAutoSave(); });
+// click outside (on the dark side area) closes the box
+$('modal').addEventListener('mousedown',e=>{ if(e.target===$('modal')) closeModal(); });
+$('saveBtn').onclick = () => saveProfile(true);
+$('saveBtnTop').onclick = () => saveProfile(true);
 $('confirmCancel').onclick = () => $('confirmModal').classList.add('hidden');
 $('confirmDelete').onclick = async () => {
   accounts = await window.musedix.remove(deletingId, $('wipeData').checked);
@@ -750,6 +779,9 @@ $('pcloudRestore').onclick=async()=>{
   const r=await window.musedix.pcloudRestore({password:syncPw(),mode:$('syncRestoreMode').value}).catch(e=>({ok:false,error:e.message}));
   syncToast(r,'☁ Restored '+(r&&r.restored)+' account(s), '+(r&&r.cookieCount)+' login cookies');
 };
+$('pcloudChooseFolderTop').onclick=()=>$('pcloudChooseFolder').click();
+$('pcloudFolderNowTop').onclick=()=>$('pcloudFolderNow').click();
+$('pcloudOpenSecurity').onclick=()=>window.musedix.openExternal('https://my.pcloud.com/');
 $('pcloudChooseFolder').onclick=async()=>{
   const r=await window.musedix.pcloudChooseFolder().catch(e=>({ok:false,error:e.message}));
   if(r&&r.ok) toast('📁 pCloud folder: '+r.pcloudFolder);

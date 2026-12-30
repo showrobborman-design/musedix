@@ -103,7 +103,8 @@
 
 <div id="modal" class="modal hidden">
   <div class="modal-card">
-    <h3 id="modalTitle">New Account</h3>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h3 id="modalTitle" style="margin:0;flex:1">New Account</h3><span id="autoSaveState" class="proxy-note"></span><label class="check" style="margin:0"><input type="checkbox" id="fAutoSave" checked> Auto-save</label><button type="button" id="saveBtnTop" class="add-btn">Save</button></div>
+    <small class="proxy-note">Auto-save is ON: anything you type saves by itself — no need to scroll down. Click outside this box to close.</small>
     <label>Account Name *<input id="fName" placeholder="e.g. My Main Account"></label>
     <label>Note (optional)<textarea id="fNote" rows="2" maxlength="500" placeholder="What is this account for? e.g. Client work, renews on the 5th…"></textarea></label>
     <label>Color Tag (optional)<input id="fTag" maxlength="24" placeholder="e.g. VIP, Client, Renew"></label>
@@ -311,10 +312,16 @@
       <button type="button" id="driveDisconnect" class="ghost">Disconnect</button></div>
       <div class="proxy-test"><button type="button" id="driveSyncNow" class="add-btn">☁ Sync Now to Drive</button>
       <button type="button" id="driveRestore" class="ghost">Restore from Drive</button></div>
+      <div class="proxy-box"><b>✅ Easiest — no code needed (pCloud Drive folder)</b>
+      <small class="proxy-note">1) Install pCloud Drive on this PC and log in there once. 2) Click the big button below and choose the pCloud Drive folder. 3) Click Sync to pCloud Folder. Backup uploads by itself — no code, no login inside MuseDix.</small>
+      <div class="proxy-test"><button type="button" id="pcloudChooseFolderTop" class="add-btn">📁 Choose pCloud Folder (no code)</button>
+      <button type="button" id="pcloudFolderNowTop" class="ghost">Sync to pCloud Folder</button></div></div>
+      <b>Or log in with email + password:</b>
       <label>pCloud email<input id="pcloudEmail" type="email" autocomplete="username" placeholder="you@example.com"></label>
       <label>pCloud password<input id="pcloudPassword" type="password" autocomplete="current-password" placeholder="Your pCloud password — sent only to pCloud"></label>
       <div id="pcloudCodeWrap" style="display:none"><label>pCloud code (2-step verification)<input id="pcloudCode" autocomplete="one-time-code" placeholder="Code from authenticator app / SMS / pCloud app"></label>
-      <small class="proxy-note" id="pcloudCodeHint" style="display:none;color:#ffb020">🔐 Your password is correct — pCloud 2-step verification is ON. The code does NOT come by email: check your authenticator app, SMS, or a notification on a device already logged in to pCloud. Type the code above, then click Log in again. (Web login may not ask because that browser is trusted for 30 days.)</small></div>
+      <small class="proxy-note" id="pcloudCodeHint" style="display:none;color:#ffb020">🔐 Your password is correct — pCloud 2-step verification is ON. The code does NOT come by email: check your authenticator app, SMS, or a notification on a device already logged in to pCloud. Type the code above, then click Log in again. No code anywhere? Use the green "Choose pCloud Folder (no code)" button above — or open pCloud settings and turn 2-step verification OFF, then log in here with only email + password.</small>
+      <div class="proxy-test"><button type="button" id="pcloudOpenSecurity" class="ghost">Open my.pcloud.com — turn OFF 2-step</button></div></div>
       <label>pCloud region<select id="pcloudRegion"><option value="auto">Auto</option><option value="us">United States</option><option value="eu">Europe</option></select></label>
       <div class="proxy-test"><button type="button" id="pcloudLogin" class="add-btn">Log in to pCloud &amp; Sync</button></div>
       <small class="proxy-note">Easy steps: 1) Fill the Backup password at the top and click Save. 2) Type your pCloud email and password. 3) Click Log in to pCloud &amp; Sync. Only if your pCloud account has 2-step verification, a code box will appear. Old backup loads automatically; if there is no backup, your accounts upload. Your pCloud password is never stored in MuseDix.</small>
