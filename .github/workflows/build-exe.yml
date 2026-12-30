@@ -18,7 +18,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-        continue-on-error: true # Windows-only test failure under investigation; Linux suite passes
       - name: Build portable + installer EXE
         run: npx electron-builder --win portable nsis --publish never
       - uses: actions/upload-artifact@v4

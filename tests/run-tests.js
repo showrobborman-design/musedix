@@ -441,8 +441,11 @@ assert.ok(app152.includes('restartApp')&&app152.includes('update itself automati
   fs155.writeFileSync(path155.join(stage,'node_modules','x','index.js'),'JUNK');
   const zipPath=path155.join(tmp,'MuseDix-1.5.5.zip');
   if(process.platform==='win32'){
+    const env155={...process.env};
+    for(const k of Object.keys(env155)) if(k.toLowerCase()==='psmodulepath') delete env155[k];
     require('child_process').execFileSync('powershell',['-NoProfile','-Command',
-      "Compress-Archive -Path '"+path155.join(tmp,'stage','*')+"' -DestinationPath '"+zipPath+"' -Force"]);
+      "$ErrorActionPreference='Stop'; Compress-Archive -Path '"+path155.join(tmp,'stage','*')+"' -DestinationPath '"+zipPath+"' -Force"],{env:env155});
+    assert.ok(fs155.existsSync(zipPath),'zip created');
   }else{
     require('child_process').execFileSync('python3',['-c',
       "import zipfile,os,sys;z=zipfile.ZipFile(sys.argv[1],'w');[z.write(os.path.join(r,f),os.path.relpath(os.path.join(r,f),sys.argv[2])) for r,d,fs in os.walk(sys.argv[2]) for f in fs];z.close()",
