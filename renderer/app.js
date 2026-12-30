@@ -1,7 +1,7 @@
 'use strict';
 const COLORS = ['#f5c542','#2dd4bf','#a78bfa','#fb7185','#38bdf8','#4ade80','#f97316','#e879f9'];
 let accounts = [], editingId = null, deletingId = null, selectedColor = COLORS[0];
-let settings = { theme:'dark', lowTokenThreshold:20, tokenAlerts:true, autoOpenOnStart:true, refreshSeconds:20, sortMode:'group', updateUrl:'', accent:'gold', fontSize:14, templates:[], menu:{hidden:false,folded:{tools:false,filters:false,more:false}} };
+let settings = { theme:'dark', lowTokenThreshold:20, tokenAlerts:true, autoOpenOnStart:false, refreshSeconds:20, sortMode:'group', updateUrl:'', accent:'gold', fontSize:14, templates:[], menu:{hidden:false,folded:{tools:false,filters:false,more:false}} };
 let visibleList = [];
 let activeGroup = '';
 let activeStatus='';
@@ -490,7 +490,7 @@ async function doCheckUpdate(showInSettings){
       const done='✅ Update v'+d.latestVersion+' downloaded: '+d.fileName;
       if(showInSettings) $('updateResult').textContent=done;
       toast(done);
-      if(confirm(done+'\n\nInstall now?'+(d.isExe?' The installer will open.':' MuseDix will update itself automatically — accounts and profiles stay untouched.'))){
+      if(confirm(done+'\n\nInstall now? MuseDix will update itself automatically and reopen — accounts and profiles stay untouched.')){
         toast('⬆ Installing update…');
         const ins=await window.musedix.installUpdate(d.filePath).catch(e=>({ok:false,error:e.message}));
         if(ins&&ins.ok&&ins.applied){
@@ -499,7 +499,7 @@ async function doCheckUpdate(showInSettings){
           toast(msg2);
           if(confirm(msg2+'\n\nRestart MuseDix now to use the new version?'))
             await window.musedix.restartApp().catch(()=>{});
-        } else toast(ins&&ins.ok?(ins.launched?'⬆ Installer opened — finish setup, then reopen MuseDix':'📁 Update file shown in folder')
+        } else toast(ins&&ins.ok?(ins.launched?'⬆ Updating silently — MuseDix will reopen by itself':'📁 Update file shown in folder')
           :'❌ '+((ins&&ins.error)||'Install failed'));
       }
     } else if(d&&d.upToDate) toast('✅ MuseDix is up to date (v'+d.currentVersion+')');
@@ -796,7 +796,7 @@ $('settingsBtn').onclick=async()=>{ await _settingsOpen();
   $('setMenuHidden').checked=menuState().hidden;
   $('setTray').checked=!!settings.minimizeToTray;
   $('setStartWin').checked=!!settings.startWithWindows;
-  $('setCrash').checked=settings.crashRecovery!==false;
+  $('setCrash').checked=settings.crashRecovery===true;
   $('setAutoBackup').checked=!!settings.autoBackup;
   $('setSuggest').checked=settings.suggestOnLow!==false;
   $('setDailyLogin').checked=settings.dailyLoginCheck!==false;

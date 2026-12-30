@@ -181,7 +181,14 @@ assert.strictEqual(searchAccounts([{name:'A',note:'client renew',tag:'VIP',url:'
 assert.strictEqual(searchAccounts([{name:'A',note:'',tag:'VIP',url:'',group:'Work'}],'vip').length,1);
 assert.strictEqual(st13.accent,'purple'); assert.strictEqual(cleanAccent('nope'),'gold');
 assert.strictEqual(st13.fontSize,18); assert.strictEqual(cleanFontSize(4),12);
-assert.strictEqual(cs13({}).crashRecovery,true); assert.strictEqual(cs13({crashRecovery:false}).crashRecovery,false);
+assert.strictEqual(cs13({}).crashRecovery,false); assert.strictEqual(cs13({crashRecovery:false}).crashRecovery,false);
+// v1.6.8: no profile auto-opens on startup by default, and existing installs
+// with the old default ON are migrated OFF once; explicit opt-in still works.
+assert.strictEqual(cs13({}).autoOpenOnStart,false);
+assert.strictEqual(cs13({autoOpenOnStart:true,crashRecovery:true}).autoOpenOnStart,false);
+assert.strictEqual(cs13({autoOpenOnStart:true,crashRecovery:true}).crashRecovery,false);
+assert.strictEqual(cs13({autoOpenOffV168:true,autoOpenOnStart:true,crashRecovery:true}).autoOpenOnStart,true);
+assert.strictEqual(cs13({autoOpenOffV168:true,autoOpenOnStart:true,crashRecovery:true}).crashRecovery,true);
 const { encryptSync, decryptSync, makeSyncPayload, parseSyncPayload, driveAuthUrl, cookieUrl }=require('../lib/sync');
 const payload=makeSyncPayload(
   [{id:'a1',name:'Muse 1',note:'Main',tag:'VIP',url:'https://muse.ai',color:'#f5c542',group:'Work',proxy:{type:'http',host:'p.example.com',port:8080,username:'u',password:'secret'}}],

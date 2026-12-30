@@ -467,7 +467,19 @@ ipcMain.handle('app:installUpdate', async (_e,filePath)=>{
   const fp=String(filePath||'');
   const dir=path.join(app.getPath('userData'),'updates');
   if(!fp.startsWith(dir)||!fs.existsSync(fp)) return { ok:false, error:'Update file not found — download it again' };
-  if(/\.exe$/i.test(fp)){ const err=await shell.openPath(fp);
+  if(/\.exe$/i.test(fp)){
+    // v1.6.8 silent in-place update: run the NSIS installer with /S (no wizard),
+    // then quit so its files are unlocked. Accounts/profiles live in userData
+    // and are untouched. Fallback: open the installer normally.
+    if(process.platform==='win32'){
+      try{
+        const child=spawn(fp,['/S','--force-run'],{detached:true,stdio:'ignore'});
+        child.unref();
+        setTimeout(()=>{ quitting=true; app.quit(); },800);
+        return {ok:true,launched:true,silent:true};
+      }catch{}
+    }
+    const err=await shell.openPath(fp);
     return err?{ok:false,error:err}:{ok:true,launched:true}; }
   if(/\.zip$/i.test(fp)){
     // v1.5.5 auto-apply: extract (nested musedix-main handled), copy app

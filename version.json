@@ -1,8 +1,8 @@
 {
-  "version": "1.6.7",
-  "url": "https://github.com/showrobborman-design/musedix/releases/download/v1.6.7/MuseDix-Setup-1.6.7.exe",
-  "downloadUrl": "https://github.com/showrobborman-design/musedix/releases/download/v1.6.7/MuseDix-Setup-1.6.7.exe",
+  "version": "1.6.8",
+  "url": "https://github.com/showrobborman-design/musedix/releases/download/v1.6.8/MuseDix-Setup-1.6.8.exe",
+  "downloadUrl": "https://github.com/showrobborman-design/musedix/releases/download/v1.6.8/MuseDix-Setup-1.6.8.exe",
   "zip_url": "https://github.com/showrobborman-design/musedix/archive/refs/heads/main.zip",
-  "fileName": "MuseDix-Setup-1.6.7.exe",
-  "notes": "MuseDix v1.6.7 - pCloud login fix: no Connect/Client ID section, no fake verification-code message. Email+password login tries US+EU hosts and digest auth, shows the real pCloud error. Code box appears only if pCloud really asks for 2-step verification (error 2297). Google Drive kept."
+  "fileName": "MuseDix-Setup-1.6.8.exe",
+  "notes": "MuseDix v1.6.8 - profiles no longer open by themselves when MuseDix starts (auto-open + crash-recovery reopen are OFF by default, existing installs migrated OFF once; manual Open/Open Together unchanged). Updates now install silently in place, no installer wizard. pCloud email+password login and Google Drive kept."
 }
