@@ -680,9 +680,12 @@ async function refreshSyncState(){
   const st=await window.musedix.syncStatus().catch(()=>null);
   if(!st) return;
   if(st.driveClientId && !$('driveClientId').value) $('driveClientId').value=st.driveClientId;
+  if(st.pcloudClientId && !$('pcloudClientId').value) $('pcloudClientId').value=st.pcloudClientId;
   $('syncState').innerHTML=
-    (st.driveConnected?'✅ Google Drive connected':'○ Google Drive not connected')+
-    '<br>Folder: '+esc(st.driveFolder||'Not chosen')+
+    (st.pcloudConnected?('✅ pCloud connected'+(st.pcloudEmail?' ('+esc(st.pcloudEmail)+')':'')):'○ pCloud not connected')+
+    '<br>pCloud folder: '+esc(st.pcloudFolder||'Not chosen')+
+    '<br>'+(st.driveConnected?'✅ Google Drive connected':'○ Google Drive not connected')+
+    '<br>Drive folder: '+esc(st.driveFolder||'Not chosen')+
     '<br>Auto backup: '+(st.autoBackup?('On, every '+st.autoBackupHours+'h'):'Off')+
     (st.hasSyncPassword?' · password saved for auto backup':'')+
     '<br>Last sync: '+(st.lastSyncAt?esc(when(st.lastSyncAt))+' · '+esc(st.lastSyncWhere||''):'Never');
@@ -714,6 +717,55 @@ $('driveSyncNow').onclick=async()=>{
 $('driveRestore').onclick=async()=>{
   if($('syncRestoreMode').value==='replace'&&!confirm('Replace ALL current accounts with the Drive backup?')) return;
   const r=await window.musedix.driveRestore({password:syncPw(),mode:$('syncRestoreMode').value}).catch(e=>({ok:false,error:e.message}));
+  syncToast(r,'☁ Restored '+(r&&r.restored)+' account(s), '+(r&&r.cookieCount)+' login cookies');
+};
+$('pcloudLogin').onclick=async()=>{
+  $('pcloudLogin').textContent='Logging in to pCloud…';
+  const r=await window.musedix.pcloudLogin({email:$('pcloudEmail').value.trim(),password:$('pcloudPassword').value,
+    code:$('pcloudCode').value.trim(),region:$('pcloudRegion').value,syncPassword:syncPw()})
+    .catch(e=>({ok:false,error:e.message}));
+  $('pcloudLogin').textContent='Log in to pCloud & Sync';
+  $('pcloudPassword').value=''; $('pcloudCode').value='';
+  if(r&&r.ok){
+    const msg=r.autoSync==='restored'?('☁ pCloud backup loaded: '+r.restored+' account(s), '+r.cookieCount+' login cookies')
+      :r.autoSync==='uploaded'?('☁ Logged in — backup uploaded to pCloud ('+r.count+' account(s))')
+      :r.autoSync==='needs-sync-password'?('✅ Logged in to pCloud — '+r.note)
+      :('✅ Logged in to pCloud'+(r.error?' — auto sync: '+r.error:''));
+    toast(msg); refreshSyncState();
+    if(r.restored!=null) window.musedix.list().then(l=>{accounts=l;render();});
+  } else syncToast(r,'');
+};
+$('pcloudConnect').onclick=async()=>{
+  $('pcloudConnect').textContent='Connecting… (browser opened)';
+  const r=await window.musedix.pcloudConnect({clientId:$('pcloudClientId').value.trim()})
+    .catch(e=>({ok:false,error:e.message}));
+  $('pcloudConnect').textContent='Connect pCloud';
+  syncToast(r,'✅ pCloud connected');
+};
+$('pcloudDisconnect').onclick=async()=>{ await window.musedix.pcloudDisconnect(); syncToast({ok:true},'pCloud disconnected'); };
+$('pcloudSyncNow').onclick=async()=>{
+  $('pcloudSyncNow').textContent='☁ Syncing…';
+  const r=await window.musedix.pcloudSyncNow({password:syncPw()}).catch(e=>({ok:false,error:e.message}));
+  $('pcloudSyncNow').textContent='☁ Sync Now to pCloud';
+  syncToast(r,'☁ Synced '+(r&&r.count)+' account(s) to pCloud');
+};
+$('pcloudRestore').onclick=async()=>{
+  if($('syncRestoreMode').value==='replace'&&!confirm('Replace ALL current accounts with the pCloud backup?')) return;
+  const r=await window.musedix.pcloudRestore({password:syncPw(),mode:$('syncRestoreMode').value}).catch(e=>({ok:false,error:e.message}));
+  syncToast(r,'☁ Restored '+(r&&r.restored)+' account(s), '+(r&&r.cookieCount)+' login cookies');
+};
+$('pcloudChooseFolder').onclick=async()=>{
+  const r=await window.musedix.pcloudChooseFolder().catch(e=>({ok:false,error:e.message}));
+  if(r&&r.ok) toast('📁 pCloud folder: '+r.pcloudFolder);
+  refreshSyncState();
+};
+$('pcloudFolderNow').onclick=async()=>{
+  const r=await window.musedix.pcloudFolderNow({password:syncPw()}).catch(e=>({ok:false,error:e.message}));
+  syncToast(r,'☁ Synced '+(r&&r.count)+' account(s) to pCloud folder');
+};
+$('pcloudFolderRestore').onclick=async()=>{
+  if($('syncRestoreMode').value==='replace'&&!confirm('Replace ALL current accounts with the pCloud folder backup?')) return;
+  const r=await window.musedix.pcloudFolderRestore({password:syncPw(),mode:$('syncRestoreMode').value}).catch(e=>({ok:false,error:e.message}));
   syncToast(r,'☁ Restored '+(r&&r.restored)+' account(s), '+(r&&r.cookieCount)+' login cookies');
 };
 $('syncChooseFolder').onclick=async()=>{

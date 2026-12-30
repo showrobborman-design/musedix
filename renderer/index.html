@@ -301,7 +301,7 @@
       <button type="button" id="pinRemove" class="ghost">Remove PIN</button></div>
     </div>
     <div class="proxy-box settings-box settings-wide">
-      <b>☁ Google Drive Backup / Sync</b>
+      <b>☁ Backup / Sync — pCloud &amp; Google Drive</b>
       <p id="syncState" class="send-result"></p>
       <label>Sync password (encrypts profiles + login cookies)<input id="syncPassword" type="password" autocomplete="new-password" placeholder="At least 6 characters — remember it"></label>
       <div class="proxy-test"><button type="button" id="syncSavePw" class="ghost">Save Password for Auto Backup</button></div>
@@ -311,12 +311,27 @@
       <button type="button" id="driveDisconnect" class="ghost">Disconnect</button></div>
       <div class="proxy-test"><button type="button" id="driveSyncNow" class="add-btn">☁ Sync Now to Drive</button>
       <button type="button" id="driveRestore" class="ghost">Restore from Drive</button></div>
+      <label>pCloud email<input id="pcloudEmail" type="email" autocomplete="username" placeholder="you@example.com"></label>
+      <label>pCloud password<input id="pcloudPassword" type="password" autocomplete="current-password" placeholder="Your pCloud password — sent only to pCloud"></label>
+      <label>pCloud verification code (only if pCloud asks)<input id="pcloudCode" autocomplete="one-time-code" placeholder="6-digit code"></label>
+      <label>pCloud region<select id="pcloudRegion"><option value="auto">Auto</option><option value="us">United States</option><option value="eu">Europe</option></select></label>
+      <div class="proxy-test"><button type="button" id="pcloudLogin" class="add-btn">Log in to pCloud &amp; Sync</button></div>
+      <small class="proxy-note">Log in with your pCloud email + password. If a MuseDix backup already exists on pCloud it loads automatically; if not, your current profiles upload. Fill the sync password above first — it encrypts the backup. Your pCloud password is never stored in MuseDix.</small>
+      <label>pCloud app Client ID (optional, only for Connect pCloud)<input id="pcloudClientId" autocomplete="off" placeholder="From docs.pcloud.com → My Applications"></label>
+      <div class="proxy-test"><button type="button" id="pcloudConnect" class="ghost">Connect pCloud</button>
+      <button type="button" id="pcloudDisconnect" class="ghost">Disconnect</button></div>
+      <div class="proxy-test"><button type="button" id="pcloudSyncNow" class="add-btn">☁ Sync Now to pCloud</button>
+      <button type="button" id="pcloudRestore" class="ghost">Restore from pCloud</button></div>
+      <div class="proxy-test"><button type="button" id="pcloudChooseFolder" class="ghost">Choose pCloud Folder…</button>
+      <button type="button" id="pcloudFolderNow" class="ghost">Sync to pCloud Folder</button>
+      <button type="button" id="pcloudFolderRestore" class="ghost">Restore from pCloud Folder</button></div>
+      <small class="proxy-note">Easiest: install pCloud Drive on this PC, choose its folder above, save the sync password, turn Auto backup on — MuseDix writes the encrypted backup there and pCloud uploads it automatically. Connect pCloud uses your own pCloud app Client ID; no password is stored in MuseDix.</small>
       <div class="proxy-test"><button type="button" id="syncChooseFolder" class="ghost">Choose Drive Folder…</button>
       <button type="button" id="syncFolderNow" class="ghost">Sync to Folder</button>
       <button type="button" id="syncFolderRestore" class="ghost">Restore from Folder</button></div>
       <div class="proxy-test"><button type="button" id="syncExportFile" class="ghost">Export Encrypted File</button>
       <button type="button" id="syncImportFile" class="ghost">Import Encrypted File</button></div>
-      <label class="check"><input type="checkbox" id="setAutoBackup"> Auto backup to Google Drive</label>
+      <label class="check"><input type="checkbox" id="setAutoBackup"> Auto backup (pCloud first, then Google Drive)</label>
       <label>Auto backup every<select id="setAutoBackupHours"><option value="1">1 hour</option><option value="6">6 hours</option><option value="12">12 hours</option><option value="24">24 hours</option></select></label>
       <label>Restore mode<select id="syncRestoreMode"><option value="merge">Merge (add accounts)</option><option value="replace">Replace all accounts</option></select></label>
       <small class="proxy-note">Sync file is password-encrypted (AES-256) and includes login cookies, so you can restore the same profiles on any PC. Some logins may still ask to sign in again if Muse expires the session. Never share the sync password or file.</small>
