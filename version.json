@@ -1,8 +1,8 @@
 {
-  "version": "1.6.10",
-  "url": "https://github.com/showrobborman-design/musedix/releases/download/v1.6.10/MuseDix-Setup-1.6.10.exe",
-  "downloadUrl": "https://github.com/showrobborman-design/musedix/releases/download/v1.6.10/MuseDix-Setup-1.6.10.exe",
+  "version": "1.6.11",
+  "url": "https://github.com/showrobborman-design/musedix/releases/download/v1.6.11/MuseDix-Setup-1.6.11.exe",
+  "downloadUrl": "https://github.com/showrobborman-design/musedix/releases/download/v1.6.11/MuseDix-Setup-1.6.11.exe",
   "zip_url": "https://github.com/showrobborman-design/musedix/archive/refs/heads/main.zip",
-  "fileName": "MuseDix-Setup-1.6.10.exe",
-  "notes": "MuseDix v1.6.10 - updates now install truly silently (one-click per-user installer, no Choose Installation Options wizard, no Next clicks). Microphone/camera in profiles, no profile auto-open on startup, pCloud email+password login and Google Drive kept."
+  "fileName": "MuseDix-Setup-1.6.11.exe",
+  "notes": "MuseDix v1.6.11 - pCloud login: error 1022 correctly recognised as 2-step verification (password correct, code from authenticator/SMS/pCloud app, not email), code box shows with clear steps, no digest/other-region retry noise. Silent update, mic, no-auto-open kept."
 }

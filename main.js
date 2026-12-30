@@ -25,7 +25,7 @@ const { cleanFingerprint, effectiveUa, fingerprintScript, RESOLUTIONS, healthSco
 const { cleanOpenTogether, pickClosedAccounts } = require('./lib/openTogether');
 const { applyZipUpdate } = require('./lib/updateApply');
 const { cleanWindowTheme, cleanBrowserChoice, resolveBrowserPath, externalBrowserArgs } = require('./lib/windowTheme');
-const { PCLOUD_FILE_NAME, PCLOUD_FOLDER_NAME, pcloudApiUrl, pcloudResult, pcloudDownloadUrl } = require('./lib/pcloud');
+const { PCLOUD_FILE_NAME, PCLOUD_FOLDER_NAME, pcloudApiUrl, pcloudResult, pcloudDownloadUrl, pcloudLoginNeedsCode } = require('./lib/pcloud');
 const { applyProfilePermissions } = require('./lib/permissions');
 const { spawn } = require('child_process');
 const lastActiveAt = new Map(); // accountId -> ms (idle close / memory saver)
@@ -1032,9 +1032,10 @@ async function pcloudLogin(email, password, code, region){
         return { ok:true, pcloudConnected:true, email };
       }
       const codeNum=j&&j.result, msg=(j&&(j.error||j.errormessage))||'unknown error';
-      // Real pCloud 2FA is ONLY result 2297. Never guess from error text.
-      if(codeNum===2297)
-        return { ok:false, needsCode:true, error:'pCloud says this account has 2-step verification (error 2297: '+msg+'). Type the code from your authenticator app / SMS in the pCloud code box and click Log in again. Your email and password stay filled.' };
+      // 1022/2297 = password accepted, 2-step code required (see lib/pcloud.js).
+      // Stop here: digest/other-region retries only add noise + lockout risk.
+      if(pcloudLoginNeedsCode(codeNum))
+        return { ok:false, needsCode:true, error:'Your pCloud password is correct, but pCloud 2-step verification is ON for this account, so pCloud asks for a code (error '+codeNum+'). The code does NOT come by email: it is in your authenticator app, or sent by SMS / as a notification to a device already logged in to pCloud. Type that code in the pCloud code box and click Log in again. Your email and password stay filled. No code anywhere? Open my.pcloud.com > Settings > Security to see your 2-step method, or use Choose pCloud Folder below instead.' };
       errors.push(host+' error '+codeNum+': '+msg);
       if(codeNum===4000) break; // too many tries, stop hammering
     }

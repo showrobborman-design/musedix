@@ -490,6 +490,10 @@ assert.ok(app152.includes('restartApp')&&app152.includes('update itself automati
   assert.strictEqual(cs.pcloudFolder,'P:/MuseDix');
   assert.strictEqual(pc.pcloudAuthUrl,undefined,'no pCloud OAuth path');
   assert.strictEqual(pc.parsePcloudCallback,undefined,'no pCloud OAuth callback');
+  assert.strictEqual(pc.pcloudLoginNeedsCode(1022),true,'1022 = code required');
+  assert.strictEqual(pc.pcloudLoginNeedsCode(2297),true,'2297 = code required');
+  assert.strictEqual(pc.pcloudLoginNeedsCode(2000),false,'2000 = wrong credentials');
+  assert.strictEqual(pc.pcloudLoginNeedsCode(1000),false,'1000 = login required');
   console.log('pCloud sync tests passed (email+password only, no OAuth)');
 }
 

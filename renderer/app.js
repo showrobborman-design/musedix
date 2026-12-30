@@ -734,7 +734,7 @@ $('pcloudLogin').onclick=async()=>{
   } else if(r&&r.needsCode){
     // Keep email+password filled so he only types the code and clicks again.
     $('pcloudCodeWrap').style.display='block'; $('pcloudCodeHint').style.display='block'; $('pcloudCode').focus();
-    toast('📩 pCloud 2-step verification: type the code from your authenticator app / SMS, then click Log in again');
+    toast('🔐 Password correct. pCloud 2-step is ON: type the code from your authenticator app / SMS / pCloud app notification, then click Log in again');
     refreshSyncState();
   } else syncToast(r,'');
 };
