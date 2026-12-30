@@ -586,4 +586,14 @@ assert.ok(app152.includes('restartApp')&&app152.includes('update itself automati
   assert.ok(app.includes("confirm('Delete '"),'bulk delete asks confirm');
   console.log('v1.6.13 profile selection + bulk tests passed');
 }
+// v1.6.15: row delete icon in right action row, one line (15 grid cols for 15 children)
+{
+  const fs=require('fs'),path=require('path');
+  const css=fs.readFileSync(path.join(__dirname,'..','renderer','styles.css'),'utf8');
+  const app=fs.readFileSync(path.join(__dirname,'..','renderer','app.js'),'utf8');
+  assert.ok(css.includes('grid-template-columns:26px 38px minmax(80px,1fr) 100px 112px 100px 48px 62px 30px 30px 30px 30px 30px 30px 30px'),'row grid has column for delete icon');
+  assert.ok(app.indexOf('data-clone')<app.indexOf('data-del'),'delete after clone in right icon row');
+  assert.ok(app.includes("confirm('Delete '"),'bulk delete confirm kept');
+  console.log('v1.6.15 row delete one-line tests passed');
+}
 console.log('All tests passed');

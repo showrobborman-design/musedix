@@ -428,3 +428,10 @@ body.light select{color-scheme:light}
 .row-selected{outline:2px solid rgba(245,197,66,.65);outline-offset:-2px}
 .list-head,.row{grid-template-columns:26px 38px minmax(88px,1fr) 104px 118px 104px 50px 64px 30px 30px 30px 30px 30px 30px}
 @media(max-width:1150px){.row{grid-template-columns:26px 38px minmax(100px,1fr) 108px 126px 58px 72px 34px 34px 34px 34px 34px 34px}}
+
+/* v1.6.15 row one line: delete icon in right action row (grid had 14 cols for 15 children, delete wrapped under checkbox) */
+.list-head,.row{grid-template-columns:26px 38px minmax(80px,1fr) 100px 112px 100px 48px 62px 30px 30px 30px 30px 30px 30px 30px;gap:5px}
+.row{padding:7px 10px;min-height:50px}
+.row .avatar{width:36px;height:36px}
+.row-icon{width:30px;height:30px;font-size:13px}
+@media(max-width:1150px){.row{grid-template-columns:26px 38px minmax(90px,1fr) 102px 118px 54px 68px 30px 30px 30px 30px 30px 30px 30px}}
