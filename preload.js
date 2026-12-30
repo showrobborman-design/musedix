@@ -51,7 +51,6 @@ contextBridge.exposeInMainWorld('musedix', {
   driveSyncNow: (input) => ipcRenderer.invoke('drive:syncNow', input),
   driveRestore: (input) => ipcRenderer.invoke('drive:restore', input),
   pcloudLogin: (input) => ipcRenderer.invoke('pcloud:login', input),
-  pcloudConnect: (input) => ipcRenderer.invoke('pcloud:connect', input),
   pcloudDisconnect: () => ipcRenderer.invoke('pcloud:disconnect'),
   pcloudSyncNow: (input) => ipcRenderer.invoke('pcloud:syncNow', input),
   pcloudRestore: (input) => ipcRenderer.invoke('pcloud:restore', input),

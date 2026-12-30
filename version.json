@@ -1,8 +1,8 @@
 {
-  "version": "1.6.4",
-  "url": "https://github.com/showrobborman-design/musedix/releases/download/v1.6.4/MuseDix-Setup-1.6.4.exe",
-  "downloadUrl": "https://github.com/showrobborman-design/musedix/releases/download/v1.6.4/MuseDix-Setup-1.6.4.exe",
+  "version": "1.6.5",
+  "url": "https://github.com/showrobborman-design/musedix/releases/download/v1.6.5/MuseDix-Setup-1.6.5.exe",
+  "downloadUrl": "https://github.com/showrobborman-design/musedix/releases/download/v1.6.5/MuseDix-Setup-1.6.5.exe",
   "zip_url": "https://github.com/showrobborman-design/musedix/archive/refs/heads/main.zip",
-  "fileName": "MuseDix-Setup-1.6.4.exe",
-  "notes": "MuseDix v1.6.4 - pCloud backup/sync: Connect pCloud (your own pCloud app Client ID) or choose your pCloud Drive folder; encrypted profiles + login cookies auto-backup to pCloud first, then Google Drive. Windows installer EXE; future updates auto-download from GitHub."
+  "fileName": "MuseDix-Setup-1.6.5.exe",
+  "notes": "MuseDix v1.6.5 - pCloud fix: removed broken Connect pCloud OAuth button (Invalid client_id). Use Log in to pCloud & Sync with email+password; backup folder created once, existing backup auto-loads. Google Drive kept."
 }

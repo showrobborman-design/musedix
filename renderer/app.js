@@ -680,7 +680,6 @@ async function refreshSyncState(){
   const st=await window.musedix.syncStatus().catch(()=>null);
   if(!st) return;
   if(st.driveClientId && !$('driveClientId').value) $('driveClientId').value=st.driveClientId;
-  if(st.pcloudClientId && !$('pcloudClientId').value) $('pcloudClientId').value=st.pcloudClientId;
   $('syncState').innerHTML=
     (st.pcloudConnected?('✅ pCloud connected'+(st.pcloudEmail?' ('+esc(st.pcloudEmail)+')':'')):'○ pCloud not connected')+
     '<br>pCloud folder: '+esc(st.pcloudFolder||'Not chosen')+
@@ -734,13 +733,6 @@ $('pcloudLogin').onclick=async()=>{
     toast(msg); refreshSyncState();
     if(r.restored!=null) window.musedix.list().then(l=>{accounts=l;render();});
   } else syncToast(r,'');
-};
-$('pcloudConnect').onclick=async()=>{
-  $('pcloudConnect').textContent='Connecting… (browser opened)';
-  const r=await window.musedix.pcloudConnect({clientId:$('pcloudClientId').value.trim()})
-    .catch(e=>({ok:false,error:e.message}));
-  $('pcloudConnect').textContent='Connect pCloud';
-  syncToast(r,'✅ pCloud connected');
 };
 $('pcloudDisconnect').onclick=async()=>{ await window.musedix.pcloudDisconnect(); syncToast({ok:true},'pCloud disconnected'); };
 $('pcloudSyncNow').onclick=async()=>{

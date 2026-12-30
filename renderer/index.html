@@ -317,15 +317,13 @@
       <label>pCloud region<select id="pcloudRegion"><option value="auto">Auto</option><option value="us">United States</option><option value="eu">Europe</option></select></label>
       <div class="proxy-test"><button type="button" id="pcloudLogin" class="add-btn">Log in to pCloud &amp; Sync</button></div>
       <small class="proxy-note">Log in with your pCloud email + password. If a MuseDix backup already exists on pCloud it loads automatically; if not, your current profiles upload. Fill the sync password above first — it encrypts the backup. Your pCloud password is never stored in MuseDix.</small>
-      <label>pCloud app Client ID (optional, only for Connect pCloud)<input id="pcloudClientId" autocomplete="off" placeholder="From docs.pcloud.com → My Applications"></label>
-      <div class="proxy-test"><button type="button" id="pcloudConnect" class="ghost">Connect pCloud</button>
-      <button type="button" id="pcloudDisconnect" class="ghost">Disconnect</button></div>
+      <div class="proxy-test"><button type="button" id="pcloudDisconnect" class="ghost">Disconnect pCloud</button></div>
       <div class="proxy-test"><button type="button" id="pcloudSyncNow" class="add-btn">☁ Sync Now to pCloud</button>
       <button type="button" id="pcloudRestore" class="ghost">Restore from pCloud</button></div>
       <div class="proxy-test"><button type="button" id="pcloudChooseFolder" class="ghost">Choose pCloud Folder…</button>
       <button type="button" id="pcloudFolderNow" class="ghost">Sync to pCloud Folder</button>
       <button type="button" id="pcloudFolderRestore" class="ghost">Restore from pCloud Folder</button></div>
-      <small class="proxy-note">Easiest: install pCloud Drive on this PC, choose its folder above, save the sync password, turn Auto backup on — MuseDix writes the encrypted backup there and pCloud uploads it automatically. Connect pCloud uses your own pCloud app Client ID; no password is stored in MuseDix.</small>
+      <small class="proxy-note">Easiest: install pCloud Drive on this PC, choose its folder above, save the sync password, turn Auto backup on — MuseDix writes the encrypted backup there and pCloud uploads it automatically. Your pCloud password is never stored in MuseDix.</small>
       <div class="proxy-test"><button type="button" id="syncChooseFolder" class="ghost">Choose Drive Folder…</button>
       <button type="button" id="syncFolderNow" class="ghost">Sync to Folder</button>
       <button type="button" id="syncFolderRestore" class="ghost">Restore from Folder</button></div>

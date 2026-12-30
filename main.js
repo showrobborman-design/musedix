@@ -24,7 +24,7 @@ const { cleanFingerprint, effectiveUa, fingerprintScript, RESOLUTIONS, healthSco
 const { cleanOpenTogether, pickClosedAccounts } = require('./lib/openTogether');
 const { applyZipUpdate } = require('./lib/updateApply');
 const { cleanWindowTheme, cleanBrowserChoice, resolveBrowserPath, externalBrowserArgs } = require('./lib/windowTheme');
-const { PCLOUD_FILE_NAME, PCLOUD_FOLDER_NAME, pcloudAuthUrl, parsePcloudCallback, pcloudApiUrl, pcloudResult, pcloudDownloadUrl } = require('./lib/pcloud');
+const { PCLOUD_FILE_NAME, PCLOUD_FOLDER_NAME, pcloudApiUrl, pcloudResult, pcloudDownloadUrl } = require('./lib/pcloud');
 const { spawn } = require('child_process');
 const lastActiveAt = new Map(); // accountId -> ms (idle close / memory saver)
 let lastMainActiveAt = Date.now();
@@ -760,7 +760,7 @@ async function restoreEncryptedSync(file, password, mode){
   }
   saveAccounts(list);
   if(data.settings && Object.keys(data.settings).length)
-    saveSettings({ ...loadSettings(), ...data.settings, driveFolder:loadSettings().driveFolder, pcloudFolder:loadSettings().pcloudFolder, pcloudClientId:loadSettings().pcloudClientId });
+    saveSettings({ ...loadSettings(), ...data.settings, driveFolder:loadSettings().driveFolder, pcloudFolder:loadSettings().pcloudFolder });
   broadcast();
   return { ok:true, restored, cookieCount, total:list.length };
 }
@@ -826,7 +826,7 @@ ipcMain.handle('sync:status', ()=>{
   return { driveFolder:st.driveFolder, autoBackup:st.autoBackup, autoBackupHours:st.autoBackupHours,
     lastSyncAt:st.lastSyncAt, lastSyncWhere:st.lastSyncWhere,
     hasSyncPassword:!!d.syncPassword, driveConnected:!!d.refreshToken, driveClientId:st.driveClientId,
-    pcloudConnected:!!d.pcloudToken, pcloudEmail:d.pcloudEmail||'', pcloudClientId:st.pcloudClientId, pcloudFolder:st.pcloudFolder };
+    pcloudConnected:!!d.pcloudToken, pcloudEmail:d.pcloudEmail||'', pcloudFolder:st.pcloudFolder };
 });
 // Google Drive API (appDataFolder) with the user's own OAuth client
 async function driveAccessToken(){
@@ -931,8 +931,8 @@ ipcMain.handle('drive:restore', async (_e,input)=>{
 });
 
 // ---- pCloud sync (v1.6.0): same encrypted payload, user's own pCloud ----
-// OAuth token flow with the user's own pCloud app Client ID (no secret in
-// this public repo). Token is stored encrypted on this PC only. The pCloud
+// Email+password login only (no pCloud OAuth app). Session token is stored
+// encrypted on this PC only. The pCloud
 // desktop-folder option needs no app registration at all.
 async function pcloudApi(method, params, options){
   const d=loadDrive(); const token=unprotectSecret(d.pcloudToken);
@@ -1051,43 +1051,6 @@ function queueAutoSync(){
   }, 30000);
 }
 
-ipcMain.handle('pcloud:connect', async (_e,input)=>{
-  const clientId=String((input&&input.clientId)||'').trim();
-  if(!clientId) return { ok:false, error:'Enter your pCloud app Client ID first (docs.pcloud.com → My Applications → create app), or use Choose pCloud Folder below — no app needed' };
-  saveSettings({ ...loadSettings(), pcloudClientId:clientId });
-  const state=crypto.randomBytes(12).toString('hex');
-  return await new Promise(resolve=>{
-    let done=false; const finish=(r)=>{ if(done) return; done=true; try{server.close();}catch{} resolve(r); };
-    const server=http.createServer((req,res)=>{
-      try{
-        const url=new URL(req.url,'http://127.0.0.1');
-        if(url.pathname==='/pcloud-callback'){
-          // Token arrives in the URL fragment, which browsers never send to a
-          // server — this page forwards it to /pcloud-token on this PC only.
-          res.writeHead(200,{'Content-Type':'text/html'});
-          res.end('<h2>MuseDix is connecting to pCloud…</h2><script>fetch("/pcloud-token?"+location.hash.slice(1)).then(function(){document.body.innerHTML="<h2>MuseDix is connected to pCloud. You can close this tab.</h2>";});</script>');
-          return;
-        }
-        if(url.pathname==='/pcloud-token'){
-          const parsed=parsePcloudCallback(url.searchParams, state);
-          res.writeHead(200,{'Content-Type':'text/plain'}); res.end('ok');
-          if(!parsed.ok){ finish(parsed); return; }
-          const d=loadDrive();
-          d.pcloudToken=protectSecret(parsed.accessToken); d.pcloudHost=parsed.hostname; d.pcloudUid=parsed.uid; d.pcloudAuthKind='oauth';
-          saveDrive(d);
-          finish({ ok:true, pcloudConnected:true });
-          return;
-        }
-        res.writeHead(404); res.end();
-      }catch(e){ finish({ ok:false, error:(e&&e.message)||'pCloud connect failed' }); }
-    });
-    server.listen(0,'127.0.0.1',()=>{
-      const port=server.address().port;
-      shell.openExternal(pcloudAuthUrl(clientId,'http://127.0.0.1:'+port+'/pcloud-callback',state));
-    });
-    setTimeout(()=>finish({ ok:false, error:'pCloud connect timed out (3 minutes)' }),180000);
-  });
-});
 ipcMain.handle('pcloud:disconnect', ()=>{
   const d=loadDrive(); delete d.pcloudToken; delete d.pcloudHost; delete d.pcloudUid; delete d.pcloudAuthKind; delete d.pcloudEmail; saveDrive(d);
   return { ok:true };

@@ -473,23 +473,17 @@ assert.ok(app152.includes('restartApp')&&app152.includes('update itself automati
 // v1.6.0: pCloud sync helpers
 {
   const pc=require('../lib/pcloud');
-  const url=pc.pcloudAuthUrl('cid123','http://127.0.0.1:9/pcloud-callback','st1');
-  assert.ok(url.startsWith('https://my.pcloud.com/oauth2/authorize?'),'pcloud auth host');
-  assert.ok(url.includes('response_type=token')&&url.includes('client_id=cid123'),'pcloud token flow');
-  assert.ok(pc.pcloudAuthUrl('c','r','s','eu').startsWith('https://e.pcloud.com/'),'pcloud eu host');
-  const ok=pc.parsePcloudCallback(new URLSearchParams('access_token=T&state=st1&hostname=eapi.pcloud.com&uid=7'),'st1');
-  assert.strictEqual(ok.ok,true); assert.strictEqual(ok.hostname,'eapi.pcloud.com');
-  assert.strictEqual(pc.parsePcloudCallback(new URLSearchParams('access_token=T&state=bad'),'st1').ok,false,'state mismatch refused');
-  assert.strictEqual(pc.parsePcloudCallback(new URLSearchParams('state=st1'),'st1').ok,false,'missing token refused');
   assert.strictEqual(pc.cleanPcloudHost('evil.example.com'),'api.pcloud.com','host allowlist');
   assert.strictEqual(pc.pcloudApiUrl('eapi.pcloud.com','uploadfile',{folderid:0}),'https://eapi.pcloud.com/uploadfile?folderid=0');
   assert.strictEqual(pc.pcloudResult({result:0,metadata:{}}).result,0);
   assert.throws(()=>pc.pcloudResult({result:2000,error:'Log in failed'},'uploadfile'),/Log in failed/);
   assert.strictEqual(pc.pcloudDownloadUrl({hosts:['c123.pcloud.com'],path:'/getauth/file'}),'https://c123.pcloud.com/getauth/file');
   const {cleanSettings}=require('../lib/features');
-  const cs=cleanSettings({pcloudClientId:' abc ',pcloudFolder:'P:/MuseDix'});
-  assert.strictEqual(cs.pcloudClientId,'abc'); assert.strictEqual(cs.pcloudFolder,'P:/MuseDix');
-  console.log('v1.6.0 pCloud sync tests passed');
+  const cs=cleanSettings({pcloudFolder:'P:/MuseDix'});
+  assert.strictEqual(cs.pcloudFolder,'P:/MuseDix');
+  assert.strictEqual(pc.pcloudAuthUrl,undefined,'no pCloud OAuth path');
+  assert.strictEqual(pc.parsePcloudCallback,undefined,'no pCloud OAuth callback');
+  console.log('pCloud sync tests passed (email+password only, no OAuth)');
 }
 
 console.log('All tests passed');
