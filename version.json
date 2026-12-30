@@ -1,8 +1,8 @@
 {
-  "version": "1.6.0",
-  "url": "https://github.com/showrobborman-design/musedix/releases/download/v1.6.0/MuseDix-Setup-1.6.0.exe",
-  "downloadUrl": "https://github.com/showrobborman-design/musedix/releases/download/v1.6.0/MuseDix-Setup-1.6.0.exe",
+  "version": "1.6.1",
+  "url": "https://github.com/showrobborman-design/musedix/releases/download/v1.6.1/MuseDix-Setup-1.6.1.exe",
+  "downloadUrl": "https://github.com/showrobborman-design/musedix/releases/download/v1.6.1/MuseDix-Setup-1.6.1.exe",
   "zip_url": "https://github.com/showrobborman-design/musedix/archive/refs/heads/main.zip",
-  "fileName": "MuseDix-Setup-1.6.0.exe",
-  "notes": "MuseDix v1.6.0 - pCloud backup/sync: Connect pCloud (your own pCloud app Client ID) or choose your pCloud Drive folder; encrypted profiles + login cookies auto-backup to pCloud first, then Google Drive. One-click Windows installer EXE."
+  "fileName": "MuseDix-Setup-1.6.1.exe",
+  "notes": "MuseDix v1.6.1 - pCloud backup/sync: Connect pCloud (your own pCloud app Client ID) or choose your pCloud Drive folder; encrypted profiles + login cookies auto-backup to pCloud first, then Google Drive. Windows installer EXE; future updates auto-download from GitHub."
 }
