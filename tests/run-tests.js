@@ -529,4 +529,20 @@ assert.ok(app152.includes('restartApp')&&app152.includes('update itself automati
   console.log('v1.6.9 microphone/camera permission tests passed');
 }
 
+// v1.6.10: truly silent update (no NSIS wizard on update)
+{
+  const pkg=require('../package.json');
+  const nsis=pkg.build.nsis;
+  assert.strictEqual(nsis.oneClick,true,'oneClick installer: no wizard pages');
+  assert.strictEqual(nsis.perMachine,false,'per-user: no Only-for-me/all-users choice');
+  assert.strictEqual(nsis.allowToChangeInstallationDirectory,false,'no directory page');
+  assert.strictEqual(nsis.deleteAppDataOnUninstall,false,'accounts/profiles kept');
+  const { silentInstallerArgs }=require('../lib/update-install');
+  assert.deepStrictEqual(silentInstallerArgs(),['/S','/currentuser','--force-run']);
+  const mainSrc=require('fs').readFileSync(require('path').join(__dirname,'..','main.js'),'utf8');
+  assert.ok(mainSrc.includes('spawn(fp,silentInstallerArgs()'),'update path spawns silent args');
+  assert.ok(!mainSrc.includes("['/S','--force-run']"),'old incomplete silent args gone');
+  console.log('v1.6.10 silent update tests passed');
+}
+
 console.log('All tests passed');

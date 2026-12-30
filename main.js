@@ -4,6 +4,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { createAccount, renameAccount, deleteAccount } = require('./lib/accounts');
+const { silentInstallerArgs } = require('./lib/update-install');
 const { parseQuotaText } = require('./lib/quota');
 const { parseLoginState } = require('./lib/login');
 const { cleanProxy, proxyRules, publicProxy } = require('./lib/proxy');
@@ -470,12 +471,13 @@ ipcMain.handle('app:installUpdate', async (_e,filePath)=>{
   const dir=path.join(app.getPath('userData'),'updates');
   if(!fp.startsWith(dir)||!fs.existsSync(fp)) return { ok:false, error:'Update file not found — download it again' };
   if(/\.exe$/i.test(fp)){
-    // v1.6.8 silent in-place update: run the NSIS installer with /S (no wizard),
-    // then quit so its files are unlocked. Accounts/profiles live in userData
-    // and are untouched. Fallback: open the installer normally.
+    // v1.6.10 truly silent update: one-click per-user NSIS installer
+    // (package.json build.nsis oneClick:true) run with /S /currentuser
+    // --force-run = no wizard pages, app reopens itself. Then quit so its
+    // files are unlocked. Accounts/profiles live in userData, untouched.
     if(process.platform==='win32'){
       try{
-        const child=spawn(fp,['/S','--force-run'],{detached:true,stdio:'ignore'});
+        const child=spawn(fp,silentInstallerArgs(),{detached:true,stdio:'ignore',windowsHide:true});
         child.unref();
         setTimeout(()=>{ quitting=true; app.quit(); },800);
         return {ok:true,launched:true,silent:true};
