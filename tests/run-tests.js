@@ -565,4 +565,25 @@ assert.ok(app152.includes('restartApp')&&app152.includes('update itself automati
   assert.ok(html.includes('pcloudOpenSecurity'),'guide button to turn OFF 2-step');
   console.log('v1.6.12 auto-save + pCloud no-code tests passed');
 }
+// v1.6.13: profile selection + bulk actions on selected ONLY
+{
+  const sel=require('../lib/selection');
+  const accts=[{id:'a'},{id:'b'},{id:'c'}];
+  assert.deepStrictEqual(sel.bulkIds(new Set(['b']),accts),['b'],'bulk touches selected only');
+  assert.deepStrictEqual(sel.healthTargetIds(new Set(['c','a']),accts),['a','c'],'health = selected only, account order');
+  assert.deepStrictEqual(sel.healthTargetIds(new Set(),accts),['a','b','c'],'no selection = health all');
+  assert.deepStrictEqual([...sel.toggleSelected(new Set(['a']),'a')],[],'toggle off');
+  assert.deepStrictEqual([...sel.selectVisible(new Set(['a']),['b','c'])].sort(),['a','b','c'],'select all shown');
+  assert.deepStrictEqual([...sel.pruneSelected(new Set(['a','gone']),['a','b'])],['a'],'deleted ids pruned');
+  const fs=require('fs'),path=require('path');
+  const html=fs.readFileSync(path.join(__dirname,'..','renderer','index.html'),'utf8');
+  const app=fs.readFileSync(path.join(__dirname,'..','renderer','app.js'),'utf8');
+  for(const id of ['bulkBar','selectAllBox','selectNoneBtn','selectedCount','bulkHealthBtn','bulkDeleteBtn','bulkMoveGroup','bulkTagBtn','bulkPinBtn','bulkOpenBtn','bulkCloseBtn'])
+    assert.ok(html.includes('id="'+id+'"'),'bulk UI: '+id);
+  assert.ok(app.includes('data-select'),'checkbox on each profile row');
+  assert.ok(app.includes('runHealth(ids)'),'bulk health runs selected ids only');
+  assert.ok(app.includes('ids.length?ids:accounts.map'),'top health button respects selection');
+  assert.ok(app.includes("confirm('Delete '"),'bulk delete asks confirm');
+  console.log('v1.6.13 profile selection + bulk tests passed');
+}
 console.log('All tests passed');

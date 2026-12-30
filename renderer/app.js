@@ -3,6 +3,8 @@ const COLORS = ['#f5c542','#2dd4bf','#a78bfa','#fb7185','#38bdf8','#4ade80','#f9
 let accounts = [], editingId = null, deletingId = null, selectedColor = COLORS[0];
 let settings = { theme:'dark', lowTokenThreshold:20, tokenAlerts:true, autoOpenOnStart:false, refreshSeconds:20, sortMode:'group', updateUrl:'', accent:'gold', fontSize:14, templates:[], menu:{hidden:false,folded:{tools:false,filters:false,more:false}} };
 let visibleList = [];
+let selectedIds = new Set(); // v1.6.13 profile selection (bulk = selected only)
+const bulkSelectedIds = () => accounts.filter(x=>selectedIds.has(x.id)).map(x=>x.id);
 let activeGroup = '';
 let activeStatus='';
 const groupOf = a => (a.group||'Ungrouped');
@@ -169,6 +171,8 @@ function render(){
     (!activeStatus || loginInfo(a).state===activeStatus) &&
     (!q || (a.name+' '+(a.note||'')+' '+(a.tag||'')+' '+groupOf(a)+' '+((a.proxy&&a.proxy.host)||'')).toLowerCase().includes(q))));
   visibleList = list;
+  selectedIds = new Set([...selectedIds].filter(id=>accounts.some(x=>x.id===id)));
+  updateBulkBar(groups);
   if($('sortMode').value!==(settings.sortMode||'group')) $('sortMode').value=settings.sortMode||'group';
   $('totalCount').textContent = bn(accounts.length);
   $('openCount').textContent = bn(accounts.filter(a=>a.isOpen).length);
@@ -200,7 +204,8 @@ function render(){
     const headKey = a.pinned ? '📌 Pinned' : ((settings.sortMode||'group')==='group' ? '📁 '+groupOf(a) : '');
     const head = headKey && headKey!==lastGroup ? `<div class="group-head">${esc(headKey)} <small>${a.pinned?list.filter(x=>x.pinned).length:list.filter(x=>!x.pinned&&groupOf(x)===groupOf(a)).length}</small></div>` : '';
     lastGroup = headKey; return head + (() => { const q=a.quota; const pct=q&&q.found&&q.percentRemaining!=null?Math.max(0,Math.min(100,q.percentRemaining)):null; return `
-    <article class="row ${pct!=null&&pct<=(settings.lowTokenThreshold||20)?'low-token':''}" style="--c:${a.color}">
+    <article class="row ${selectedIds.has(a.id)?'row-selected':''} ${pct!=null&&pct<=(settings.lowTokenThreshold||20)?'low-token':''}" style="--c:${a.color}">
+      <input type="checkbox" class="row-select" data-select="${a.id}" ${selectedIds.has(a.id)?'checked':''} title="Select this profile" aria-label="Select ${esc(a.name)}">
       <span class="avatar" style="background:${a.color}">${esc(a.name.trim()[0]||'M')}</span>
       <div class="row-name"><b title="${esc(a.name)}">${a.pinned?'📌 ':''}${esc(a.name)}</b><small title="${esc(a.note||'')}">${esc(groupOf(a))}${a.tag?' · 🏷 '+esc(a.tag):''} · ❤ ${a.health?a.health.score:'—'} · 📊 ${esc(a.dataUsageLabel||'0 B')}${a.fingerprint&&a.fingerprint.enabled?' · 🧬 FP':''}${(a.risks&&a.risks.length)?' · ⚠️ '+a.risks.length:''} · ${relTime(a.lastOpenedAt)} · ${esc(a.note||a.url.replace(/^https?:\/\//,''))}</small></div>
       <span class="row-login ${li.state}"><span class="login-dot ${li.dot}"></span>${li.label}</span>
@@ -217,6 +222,7 @@ function render(){
       <button class="row-icon del" data-del="${a.id}" title="Delete">🗑</button>
     </article>`; })(); }).join('');
   document.querySelectorAll('[data-open]').forEach(b=>b.onclick=async()=>{ const r=await window.musedix.open(b.dataset.open); if(r&&r.ok===false) toast(r.error||'Could not open'); });
+  document.querySelectorAll('[data-select]').forEach(c=>c.onchange=()=>{ if(c.checked) selectedIds.add(c.dataset.select); else selectedIds.delete(c.dataset.select); render(); });
   document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>window.musedix.close(b.dataset.close));
   document.querySelectorAll('[data-quota]').forEach(b=>b.onclick=async()=>{
     b.textContent='Checking…';
@@ -484,6 +490,59 @@ $('proxyImportGo').onclick=async()=>{
   } else $('proxyImportResult').innerHTML='❌ '+esc((r&&r.error)||'Import failed')+
       (r&&r.errors&&r.errors.length?'<br>'+r.errors.map(esc).join('<br>'):'');
 };
+
+// v1.6.13: profile selection + bulk actions (selected profiles ONLY)
+function updateBulkBar(groups){
+  const n=bulkSelectedIds().length;
+  const cnt=$('selectedCount'); if(!cnt) return;
+  cnt.textContent=n+' selected';
+  for(const id of ['bulkHealthBtn','bulkOpenBtn','bulkCloseBtn','bulkRefreshBtn','bulkMoveGroup','bulkTagBtn','bulkPinBtn','bulkDeleteBtn'])
+    $(id).disabled = n===0;
+  const vis=visibleList.map(a=>a.id);
+  const box=$('selectAllBox');
+  box.checked = vis.length>0 && vis.every(id=>selectedIds.has(id));
+  box.indeterminate = !box.checked && vis.some(id=>selectedIds.has(id));
+  const sel=$('bulkMoveGroup'); const cur=sel.value;
+  sel.innerHTML='<option value="">📁 Move to group…</option>'+(groups||[]).map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join('')+'<option value="__new__">＋ New group…</option>';
+  sel.value=[...sel.options].some(o=>o.value===cur)?cur:'';
+  $('healthAllBtn').textContent = n? '🩺 Health Check Selected ('+n+')' : '🩺 Health Check All';
+}
+function needSelected(){ const ids=bulkSelectedIds(); if(!ids.length) toast('Tick a profile first — nothing selected'); return ids; }
+$('selectAllBox').onchange=e=>{ for(const a of visibleList){ if(e.target.checked) selectedIds.add(a.id); else selectedIds.delete(a.id); } render(); };
+$('selectNoneBtn').onclick=()=>{ selectedIds.clear(); render(); };
+$('bulkHealthBtn').onclick=()=>{ const ids=needSelected(); if(ids.length) runHealth(ids); };
+$('bulkOpenBtn').onclick=async()=>{ for(const id of needSelected()) await window.musedix.open(id).catch(()=>null); accounts=await window.musedix.list(); render(); };
+$('bulkCloseBtn').onclick=async()=>{ for(const id of needSelected()) await window.musedix.close(id).catch(()=>null); accounts=await window.musedix.list(); render(); toast('Closed selected profiles'); };
+$('bulkRefreshBtn').onclick=async()=>{ const ids=needSelected(); for(const id of ids) await window.musedix.refreshQuota(id).catch(()=>null); accounts=await window.musedix.list(); render(); toast('↻ Status refreshed for '+ids.length+' selected'); };
+$('bulkMoveGroup').onchange=async e=>{
+  let g=e.target.value; e.target.value='';
+  if(!g) return;
+  if(g==='__new__'){ g=(prompt('New group / folder name:')||'').trim(); if(!g) return; }
+  const ids=needSelected();
+  for(const id of ids) accounts=await window.musedix.update(id,{group:g});
+  render(); toast('📁 Moved '+ids.length+' selected to '+g);
+};
+$('bulkTagBtn').onclick=async()=>{
+  const ids=needSelected(); if(!ids.length) return;
+  const tag=prompt('Tag for '+ids.length+' selected profile(s) — leave empty to clear tag:');
+  if(tag===null) return;
+  for(const id of ids) accounts=await window.musedix.update(id,{tag:tag.trim()});
+  render(); toast('🏷 Tag set on '+ids.length+' selected');
+};
+$('bulkPinBtn').onclick=async()=>{
+  const ids=needSelected(); if(!ids.length) return;
+  const pin=!ids.every(id=>{const a=accounts.find(x=>x.id===id); return a&&a.pinned;});
+  for(const id of ids) accounts=await window.musedix.update(id,{pinned:pin});
+  render(); toast(pin?'📌 Pinned '+ids.length+' selected':'📌 Unpinned '+ids.length+' selected');
+};
+$('bulkDeleteBtn').onclick=async()=>{
+  const ids=needSelected(); if(!ids.length) return;
+  const names=ids.map(id=>{const a=accounts.find(x=>x.id===id); return a?a.name:id;});
+  if(!confirm('Delete '+ids.length+' selected profile(s)?\n\n'+names.join('\n')+'\n\nOnly these selected profiles will be deleted.')) return;
+  const wipe=confirm('Also delete their login and all profile data?\nOK = delete data too · Cancel = keep data files');
+  for(const id of ids){ accounts=await window.musedix.remove(id,wipe); selectedIds.delete(id); }
+  render(); toast('🗑 Deleted '+ids.length+' selected profile(s)');
+};
 async function runHealth(ids){
   $('healthModal').classList.remove('hidden');
   $('healthBody').innerHTML='<p class="send-result">🩺 Checking login, tokens and proxy…</p>';
@@ -497,7 +556,7 @@ async function runHealth(ids){
   }
   accounts=await window.musedix.list(); render();
 }
-$('healthAllBtn').onclick=()=>{ if(!accounts.length){toast('No accounts yet');return;} runHealth(accounts.map(a=>a.id)); };
+$('healthAllBtn').onclick=()=>{ if(!accounts.length){toast('No accounts yet');return;} const ids=bulkSelectedIds(); runHealth(ids.length?ids:accounts.map(a=>a.id)); };
 $('healthClose').onclick=()=>$('healthModal').classList.add('hidden');
 async function doCheckUpdate(showInSettings){
   const btn=showInSettings?$('settingsUpdateBtn'):$('updateBtn');

@@ -1,8 +1,8 @@
 {
-  "version": "1.6.12",
-  "url": "https://github.com/showrobborman-design/musedix/releases/download/v1.6.12/MuseDix-Setup-1.6.12.exe",
-  "downloadUrl": "https://github.com/showrobborman-design/musedix/releases/download/v1.6.12/MuseDix-Setup-1.6.12.exe",
+  "version": "1.6.13",
+  "url": "https://github.com/showrobborman-design/musedix/releases/download/v1.6.13/MuseDix-Setup-1.6.13.exe",
+  "downloadUrl": "https://github.com/showrobborman-design/musedix/releases/download/v1.6.13/MuseDix-Setup-1.6.13.exe",
   "zip_url": "https://github.com/showrobborman-design/musedix/archive/refs/heads/main.zip",
-  "fileName": "MuseDix-Setup-1.6.12.exe",
-  "notes": "MuseDix v1.6.12 - Profile auto-save (type anything, it saves itself; Save button at top; click outside to close). pCloud: green Choose pCloud Folder (no code) is now the main easy path; email login code step explains turning OFF 2-step. Update installs silently and reopens itself, no reinstall. Mic + no-auto-open kept."
+  "fileName": "MuseDix-Setup-1.6.13.exe",
+  "notes": "Profile select checkboxes + bulk actions on selected only (health check, delete, move group, tag, pin, open/close)"
 }

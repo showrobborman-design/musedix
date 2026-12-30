@@ -413,3 +413,15 @@ body.light .logo{background:linear-gradient(135deg,#f5c542,#2dd4bf)}
 body.light input::placeholder,body.light textarea::placeholder{color:#7c8cab}
 body.light select{color-scheme:light}
 .row-login{white-space:normal;line-height:1.25}
+
+/* v1.6.13 profile selection + bulk bar */
+.bulk-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px;margin:0 0 10px;border:1px solid var(--border);border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02))}
+.bulk-bar .bulk-all{margin:0;font-weight:700}
+.bulk-bar #selectedCount{color:var(--gold,#f5c542)}
+.bulk-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.bulk-actions button:disabled,.bulk-actions select:disabled{opacity:.4;cursor:not-allowed}
+.bulk-del:not(:disabled){color:#fb7185;border-color:rgba(251,113,133,.5)}
+.row-select{width:20px;height:20px;cursor:pointer;accent-color:#f5c542;justify-self:center}
+.row-selected{outline:2px solid rgba(245,197,66,.65);outline-offset:-2px}
+.list-head,.row{grid-template-columns:26px 38px minmax(88px,1fr) 104px 118px 104px 50px 64px 30px 30px 30px 30px 30px 30px}
+@media(max-width:1150px){.row{grid-template-columns:26px 38px minmax(100px,1fr) 108px 126px 58px 72px 34px 34px 34px 34px 34px 34px}}
