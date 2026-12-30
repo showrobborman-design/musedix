@@ -90,21 +90,20 @@
     <span id="checkStatus" class="check-status"></span>
   </div>
   <div id="suggestBar" class="suggest-bar hidden"></div>
-  <div id="bulkBar" class="bulk-bar">
-    <label class="check bulk-all"><input type="checkbox" id="selectAllBox"> Select all shown</label>
+  <div id="bulkBar" class="bulk-bar" title="Tick profiles first — these buttons work on selected profiles only">
+    <label class="check bulk-all"><input type="checkbox" id="selectAllBox"> All</label>
     <button id="selectNoneBtn" class="ghost mini-btn">Clear</button>
     <b id="selectedCount">0 selected</b>
     <span class="bulk-actions">
-      <button id="bulkHealthBtn" class="ghost" disabled>🩺 Health Check Selected</button>
-      <button id="bulkOpenBtn" class="ghost" disabled>Open</button>
-      <button id="bulkCloseBtn" class="ghost" disabled>Close</button>
-      <button id="bulkRefreshBtn" class="ghost" disabled>↻ Refresh Status</button>
-      <select id="bulkMoveGroup" disabled title="Move selected to group"><option value="">📁 Move to group…</option></select>
-      <button id="bulkTagBtn" class="ghost" disabled>🏷 Tag…</button>
-      <button id="bulkPinBtn" class="ghost" disabled>📌 Pin/Unpin</button>
-      <button id="bulkDeleteBtn" class="ghost bulk-del" disabled>🗑 Delete Selected</button>
+      <button id="bulkDeleteBtn" class="ghost bulk-del" disabled title="Delete selected">✕ Delete</button>
+      <button id="bulkHealthBtn" class="ghost" disabled title="Health check selected">♥ Health</button>
+      <button id="bulkOpenBtn" class="ghost" disabled>▸ Open</button>
+      <button id="bulkCloseBtn" class="ghost" disabled>■ Close</button>
+      <button id="bulkRefreshBtn" class="ghost" disabled>↻ Refresh</button>
+      <select id="bulkMoveGroup" disabled title="Move selected to group"><option value="">⇥ Move to group…</option></select>
+      <button id="bulkTagBtn" class="ghost" disabled>◆ Tag…</button>
+      <button id="bulkPinBtn" class="ghost" disabled>▲ Pin</button>
     </span>
-    <small class="proxy-note">Tick profiles first — these buttons work on selected profiles only, others stay untouched.</small>
   </div>
   <div class="list-head"><span></span><span>Account</span><span>Login</span><span>Tokens</span><span>Proxy</span><span>Window</span><span></span></div>
   <section id="cards" class="rows"></section>

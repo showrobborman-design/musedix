@@ -415,10 +415,13 @@ body.light select{color-scheme:light}
 .row-login{white-space:normal;line-height:1.25}
 
 /* v1.6.13 profile selection + bulk bar */
-.bulk-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px;margin:0 0 10px;border:1px solid var(--border);border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02))}
-.bulk-bar .bulk-all{margin:0;font-weight:700}
-.bulk-bar #selectedCount{color:var(--gold,#f5c542)}
-.bulk-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.bulk-bar{display:flex;gap:6px;align-items:center;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:6px 10px;margin:0 0 10px;border:1px solid var(--border);border-radius:12px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));scrollbar-width:thin}
+.bulk-bar .bulk-all{margin:0;font-weight:700;font-size:12px;flex:0 0 auto}
+.bulk-bar #selectedCount{color:var(--gold,#f5c542);font-size:12px;flex:0 0 auto}
+.bulk-actions{display:flex;gap:5px;flex-wrap:nowrap;align-items:center;flex:0 0 auto}
+.bulk-actions button,.bulk-actions select,.bulk-bar .mini-btn{height:28px;padding:0 9px;font-size:12px;line-height:1;border-radius:8px;flex:0 0 auto}
+.bulk-actions select{max-width:150px}
+.bulk-actions .bulk-del{padding:0 7px;font-size:11px}
 .bulk-actions button:disabled,.bulk-actions select:disabled{opacity:.4;cursor:not-allowed}
 .bulk-del:not(:disabled){color:#fb7185;border-color:rgba(251,113,133,.5)}
 .row-select{width:20px;height:20px;cursor:pointer;accent-color:#f5c542;justify-self:center}

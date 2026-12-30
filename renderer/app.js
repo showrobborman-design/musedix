@@ -503,7 +503,7 @@ function updateBulkBar(groups){
   box.checked = vis.length>0 && vis.every(id=>selectedIds.has(id));
   box.indeterminate = !box.checked && vis.some(id=>selectedIds.has(id));
   const sel=$('bulkMoveGroup'); const cur=sel.value;
-  sel.innerHTML='<option value="">📁 Move to group…</option>'+(groups||[]).map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join('')+'<option value="__new__">＋ New group…</option>';
+  sel.innerHTML='<option value="">⇥ Move to group…</option>'+(groups||[]).map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join('')+'<option value="__new__">＋ New group…</option>';
   sel.value=[...sel.options].some(o=>o.value===cur)?cur:'';
   $('healthAllBtn').textContent = n? '🩺 Health Check Selected ('+n+')' : '🩺 Health Check All';
 }
